@@ -36,6 +36,11 @@ class PoolScheduleCard extends HTMLElement {
     this._raf = null;
     this._ticker = null;
     this._connected = false;
+    this._onLocationChange = () => {
+      if (!this._panelOpen) return;
+      this._panelOpen = false;
+      this._requestRender(true);
+    };
     this.shadowRoot.addEventListener("click", (ev) => this._handleClick(ev));
   }
 
@@ -60,11 +65,19 @@ class PoolScheduleCard extends HTMLElement {
 
   connectedCallback() {
     this._connected = true;
+    window.addEventListener("location-changed", this._onLocationChange);
+    window.addEventListener("hashchange", this._onLocationChange);
+    window.addEventListener("popstate", this._onLocationChange);
     this._requestRender(true);
   }
 
   disconnectedCallback() {
     this._connected = false;
+    // Al salir de la vista o desmontar la tarjeta, los paneles vuelven a ocultarse.
+    this._panelOpen = false;
+    window.removeEventListener("location-changed", this._onLocationChange);
+    window.removeEventListener("hashchange", this._onLocationChange);
+    window.removeEventListener("popstate", this._onLocationChange);
     if (this._ticker) {
       clearInterval(this._ticker);
       this._ticker = null;
