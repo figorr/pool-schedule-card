@@ -548,7 +548,6 @@ class PoolScheduleCard extends HTMLElement {
       return this._stateOn(ents.horario_p1_enabled) ? "" : "P1";
     }
     if (id === "p3") {
-      if (!this._stateOn(ents.horario_p1_enabled)) return "P1";
       return this._stateOn(ents.horario_p2_enabled) ? "" : "P2";
     }
     return "";
