@@ -1,3 +1,10 @@
+## [1.4.1](https://github.com/figorr/pool-schedule-card/compare/v1.4.0...v1.4.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* open pump entity from summary status instead of toggling ([fcfc3e4](https://github.com/figorr/pool-schedule-card/commit/fcfc3e42a6e3c008bf9306a2e786d50ec682b310))
+
 # [1.4.0](https://github.com/figorr/pool-schedule-card/compare/v1.3.1...v1.4.0) (2026-12-28)
 
 
