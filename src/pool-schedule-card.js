@@ -30,6 +30,7 @@ class PoolScheduleCard extends HTMLElement {
     this._hass = null;
     this._resolved = null;
     this._selectedMode = null;
+    this._panelOpen = false;
     this._lastSig = null;
     this._forceRender = false;
     this._raf = null;
@@ -43,6 +44,7 @@ class PoolScheduleCard extends HTMLElement {
       throw new Error("La configuración de pool-schedule-card no es válida");
     }
     this._config = config;
+    this._panelOpen = false;
     this._lastSig = null;
     this._requestRender(true);
   }
@@ -77,7 +79,8 @@ class PoolScheduleCard extends HTMLElement {
     const r = this._resolved || resolveConfig(this._config || {});
     const mode = this._selectedMode && r.modes.includes(this._selectedMode) ? this._selectedMode : r.modes[0];
     const sizes = { manual: 5, horario: 15, mejores: 25, tiempo: 8 };
-    const size = r.modes.length === 0 ? 4 : sizes[mode] || 5;
+    const collapsed = r.modes.length > 1 && !this._panelOpen;
+    const size = r.modes.length === 0 ? 4 : collapsed ? 3 : sizes[mode] || 5;
     if (!this._hass || r.summary === "off") return size;
     return size + (this._summaryPoolStatus(r) ? 2 : 0) + (this._summaryVisible(r) ? 5 : 0);
   }
@@ -130,6 +133,7 @@ class PoolScheduleCard extends HTMLElement {
   _signature(r) {
     const parts = [
       this._selectedMode || "",
+      this._panelOpen ? "open" : "closed",
       r.title,
       r.icon,
       r.modes.join(","),
@@ -179,8 +183,13 @@ class PoolScheduleCard extends HTMLElement {
     } else {
       const selected = this._selectedMode || r.modes[0];
       const meta = MODE_META[selected];
-      const tabs = r.modes.length > 1 ? this._renderTabs(r, selected) : "";
-      body = `${summary}${tabs}<div class="panel" role="tabpanel" aria-label="${escapeHtml(meta.label)}">${this._renderMode(r, selected)}</div>`;
+      const collapsible = r.modes.length > 1;
+      const panelOpen = !collapsible || this._panelOpen;
+      const tabs = collapsible ? this._renderTabs(r, selected) : "";
+      const panel = panelOpen
+        ? `<div class="panel" role="tabpanel" aria-label="${escapeHtml(meta.label)}">${this._renderMode(r, selected)}</div>`
+        : "";
+      body = `${summary}${tabs}${panel}`;
     }
     return `<ha-card><div class="card-content">${this._renderHeader(r)}${body}</div></ha-card>`;
   }
@@ -233,9 +242,11 @@ class PoolScheduleCard extends HTMLElement {
         if (isSelected) classes.push("selected");
         if (isActive) classes.push("active");
         const label = isActive ? `${meta.label} (activo)` : meta.label;
+        const expanded = isSelected && this._panelOpen;
         return `
           <button type="button" class="${classes.join(" ")}" role="tab"
-            aria-selected="${isSelected}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"
+            aria-selected="${isSelected}" aria-expanded="${expanded}"
+            aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"
             data-action="select-mode" data-mode="${mode}">
             <ha-icon icon="${meta.icon}"></ha-icon>
             <span class="tab-label">${escapeHtml(meta.shortLabel)}</span>
@@ -949,10 +960,14 @@ class PoolScheduleCard extends HTMLElement {
     const action = el.dataset.action;
     if (action === "select-mode") {
       const mode = el.dataset.mode;
-      if (mode && mode !== this._selectedMode) {
+      if (!mode) return;
+      if (mode === this._selectedMode) {
+        this._panelOpen = !this._panelOpen;
+      } else {
         this._selectedMode = mode;
-        this._requestRender(true);
+        this._panelOpen = true;
       }
+      this._requestRender(true);
       return;
     }
 

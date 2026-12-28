@@ -321,6 +321,14 @@ if (params.get("editor")) {
   root.appendChild(card);
   card.hass = currentHass();
   window.__card = card;
+  if (params.get("panel")) {
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+    card.shadowRoot
+      .querySelector(`.tab[data-mode="${params.get("panel")}"]`)
+      ?.click();
+  }
 }
 
 window.__pushHass = pushHass;

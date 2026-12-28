@@ -4,9 +4,9 @@ Tarjeta personalizada de Home Assistant para controlar todos los modos de encend
 
 Sustituye las cuatro tarjetas `entities` (Manual, Horario, Mejores horas y Tiempo) por una sola tarjeta con pestañas.
 
-| Estado y resumen en marcha | Solo estado (en reposo) | Tema oscuro | Horario | Editor visual |
-| --- | --- | --- | --- | --- |
-| ![Pestaña activa resaltada y resumen en marcha](docs/preview-highlight.png) | ![Estado de la piscina en reposo](docs/preview-idle.png) | ![Tema oscuro](docs/preview-dark.png) | ![Horario](docs/preview-horario.png) | ![Editor](docs/preview-editor.png) |
+| Paneles ocultos por defecto | Panel desplegado | Solo estado (en reposo) | Tema oscuro | Horario | Editor visual |
+| --- | --- | --- | --- | --- | --- |
+| ![Paneles de modo ocultos por defecto](docs/preview-collapsed.png) | ![Panel desplegado](docs/preview-highlight.png) | ![Estado de la piscina en reposo](docs/preview-idle.png) | ![Tema oscuro](docs/preview-dark.png) | ![Horario](docs/preview-horario.png) | ![Editor](docs/preview-editor.png) |
 
 ## Características
 
@@ -18,6 +18,7 @@ Sustituye las cuatro tarjetas `entities` (Manual, Horario, Mejores horas y Tiemp
   - **Próxima acción**: próxima hora de encendido y de apagado, también solo mientras está en marcha.
   Salvo la fila de **Estado**, que abre la entidad de la bomba, el bloque es solo informativo: los interruptores de modos y tramos siguen en sus pestañas. No incluye clorador ni calidad del agua, que corresponden a [BSV Touch Evo Card](https://github.com/figorr/bsv-touch-evo-card).
 - **Cabecera con estado real**: muestra si la bomba está encendida, qué modo(s) están activos y la cuenta atrás del temporizador activo.
+- **Paneles de modo plegables**: con varias pestañas visibles, los paneles empiezan ocultos para mantener la tarjeta compacta. Al pulsar una pestaña se selecciona y despliega su panel; volver a pulsar la pestaña seleccionada lo oculta, y pulsarla de nuevo lo muestra. Si solo hay un modo visible no hay pestañas y su panel se muestra siempre.
 - **Pestañas de solo visualización**: cambiar de pestaña no enciende ni apaga nada; cada modo se activa con su propio interruptor.
 - **Controles modernos**:
   - Interruptores tipo *tile* para activar modos y tramos.
@@ -202,7 +203,7 @@ En el editor visual, los valores que coinciden con los de por defecto se omiten 
 ## Comportamiento
 
 - **Cabecera**: `Bomba encendida/apagada · Modo(s) activo(s) · Quedan HH:MM:SS` (o `En pausa · HH:MM:SS`).
-- **Pestañas**: la seleccionada se muestra sólida; las que tienen su modo encendido pero no están seleccionadas se muestran resaltadas con un punto. Si hay varios modos activos, todos se resaltan.
+- **Pestañas y paneles**: la seleccionada se muestra sólida; las que tienen su modo encendido pero no están seleccionadas se muestran resaltadas con un punto. Si hay varios modos activos, todos se resaltan. Con dos o más modos visibles, el panel empieza oculto; pulsar una pestaña distinta selecciona ese modo y abre su panel, y pulsar la pestaña ya seleccionada alterna entre ocultar y mostrar su panel. Con un único modo visible no hay pestañas y el panel se muestra siempre.
 - **Horario secuencial**: `P1` está siempre habilitado; `P2` solo se habilita cuando el interruptor de `P1` está activo, y `P3` solo cuando el de `P2` está activo. Mientras un tramo está bloqueado, su interruptor, horas y duración aparecen atenuados con un candado y el texto `Requiere P1` o `Requiere P2`, y no se pueden modificar. Es una restricción de la interfaz: las automatizaciones de Home Assistant o Node-RED siguen siendo la fuente de verdad.
 - **Estado y resumen «En marcha»** (encima de las pestañas):
   - En `auto`, el **Estado** está siempre visible (en una tarjeta compacta cuando la piscina no está en marcha) y los bloques **Ahora** y **Próxima acción** aparecen solo cuando algún modo está activo o `switch.bomba_piscina` está encendido. `always` muestra estado y detalles siempre; `off` oculta todo el bloque.

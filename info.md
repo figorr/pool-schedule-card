@@ -2,12 +2,13 @@
 
 Tarjeta personalizada de Home Assistant para controlar todos los modos de encendido de la bomba de la piscina desde una única tarjeta con pestañas.
 
-![Pool Schedule Card](docs/preview-highlight.png)
+![Pool Schedule Card](docs/preview-collapsed.png)
 
 ## Lo más destacado
 
 - **Una sola tarjeta** para los modos Manual, Horario, Mejores horas y Tiempo.
 - **Pestaña del modo activo resaltada**: si otro modo está encendido mientras ves una pestaña distinta, su pestaña se muestra tintada con un punto indicador.
+- **Paneles de modo plegables**: por defecto los paneles empiezan ocultos; pulsar una pestaña despliega su panel y volver a pulsarla lo oculta. Con un solo modo visible, el panel se muestra siempre.
 - **Horario secuencial**: P2 solo se habilita con P1 activo y P3 con P2 activo; los tramos bloqueados aparecen atenuados con un candado y no se pueden configurar.
 - **Cabecera con estado real** de la bomba, modos activos y cuenta atrás del temporizador.
 - **Estado y bloque «En marcha»**, encima de las pestañas de modos: el estado de la piscina (verde/rojo) está siempre visible y, al pulsarlo, se abre la entidad de la bomba para encenderla o apagarla sin tocar los modos ni los tramos. Cuando hay un modo activo o la bomba encendida, se añaden los modos y tramos activos (temporizadores, ciclos y próxima hora) y la próxima acción (encendido/apagado). Configurable en `auto`, `always` u `off`.
