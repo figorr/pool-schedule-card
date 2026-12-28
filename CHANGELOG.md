@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/figorr/pool-schedule-card/compare/v1.4.1...v1.5.0) (2026-12-28)
+
+
+### Features
+
+* toggle mode panels by clicking tabs ([bdb3ce4](https://github.com/figorr/pool-schedule-card/commit/bdb3ce47e0b41cd1d81dbc63db3725be2d20f00e))
+
 ## [1.4.1](https://github.com/figorr/pool-schedule-card/compare/v1.4.0...v1.4.1) (2026-12-28)
 
 
