@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/figorr/pool-schedule-card/compare/v1.1.0...v1.1.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* build bundle after version bump in release workflow ([15ae115](https://github.com/figorr/pool-schedule-card/commit/15ae115383417b467bd5dc9a7efca86fc93cb447))
+
 # [1.1.0](https://github.com/figorr/pool-schedule-card/compare/v1.0.0...v1.1.0) (2026-12-28)
 
 
