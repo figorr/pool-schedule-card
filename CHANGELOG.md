@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/figorr/pool-schedule-card/compare/v1.3.1...v1.4.0) (2026-12-28)
+
+
+### Features
+
+* add pump toggle to summary status row ([9e28e23](https://github.com/figorr/pool-schedule-card/commit/9e28e2348d94f76011b92afaf6daf45252eb276e))
+
 ## [1.3.1](https://github.com/figorr/pool-schedule-card/compare/v1.3.0...v1.3.1) (2026-12-28)
 
 
