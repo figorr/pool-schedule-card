@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/figorr/pool-schedule-card/compare/v1.2.0...v1.3.0) (2026-12-28)
+
+
+### Features
+
+* gate Horario tramos sequentially (P1 -> P2 -> P3) ([83295b2](https://github.com/figorr/pool-schedule-card/commit/83295b2055b0e58dc5abb9b72917331578d37fee))
+
 # [1.2.0](https://github.com/figorr/pool-schedule-card/compare/v1.1.1...v1.2.0) (2026-12-28)
 
 
