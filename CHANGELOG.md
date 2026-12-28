@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/figorr/pool-schedule-card/compare/v1.3.0...v1.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* show Requiere P2 on locked P3 tramo ([2cb7fee](https://github.com/figorr/pool-schedule-card/commit/2cb7fee520eb888f39527db135787a7d080eaa14))
+
 # [1.3.0](https://github.com/figorr/pool-schedule-card/compare/v1.2.0...v1.3.0) (2026-12-28)
 
 
