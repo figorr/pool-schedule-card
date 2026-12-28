@@ -1,0 +1,26 @@
+# Pool Schedule Card
+#
+# Configuración mínima: usa todas las entidades por defecto y muestra los
+# cuatro modos (Manual, Horario, Mejores horas y Tiempo).
+type: custom:pool-schedule-card
+
+# --- Otras variantes ------------------------------------------------------
+#
+# Solo algunos modos visibles y sin estado de la bomba en la cabecera:
+#
+# type: custom:pool-schedule-card
+# title: Piscina
+# icon: mdi:pool
+# modes:
+#   - manual
+#   - tiempo
+# entities:
+#   pump: ""
+#
+# Sobrescribir entidades concretas:
+#
+# type: custom:pool-schedule-card
+# next_attribute: tiempo
+# entities:
+#   manual_switch: input_boolean.piscina_manual
+#   mejores_p0_next: sensor.piscina_siguiente_hora_p0

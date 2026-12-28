@@ -1,0 +1,47 @@
+{
+  "name": "pool-schedule-card",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Modern Home Assistant card to control pool pump schedules (Manual, Schedule, Best hours and Timer) from a single card",
+  "main": "dist/pool-schedule-card.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/figorr/pool-schedule-card.git"
+  },
+  "homepage": "https://github.com/figorr/pool-schedule-card#readme",
+  "bugs": {
+    "url": "https://github.com/figorr/pool-schedule-card/issues"
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && rollup -c",
+    "watch": "rollup -c -w",
+    "dev": "node scripts/dev-server.mjs",
+    "lint": "eslint \"src/**/*.js\" \"tests/**/*.js\"",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "keywords": [
+    "home-assistant",
+    "lovelace",
+    "custom-card",
+    "pool",
+    "swimming-pool",
+    "pool-pump",
+    "schedule",
+    "hacs"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^28.0.6",
+    "@rollup/plugin-node-resolve": "^16.0.1",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^11.0.6",
+    "eslint": "^8.49.0",
+    "rimraf": "^5.0.10",
+    "rollup": "^3.29.5",
+    "semantic-release": "^24.2.9"
+  }
+}
