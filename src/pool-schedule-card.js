@@ -416,14 +416,14 @@ class PoolScheduleCard extends HTMLElement {
       const pump = this._summaryPumpControl(r);
       const statusRow = pump
         ? `
-          <button type="button" class="summary-row summary-row-button" role="switch"
-            aria-checked="${pump.on}" aria-label="Bomba de la piscina"
-            title="${pump.on ? "Apagar" : "Encender"} bomba de la piscina"
-            data-action="toggle" data-entity="${escapeHtml(pump.entity)}">
+          <button type="button" class="summary-row summary-row-button"
+            aria-label="Bomba de la piscina: ${escapeHtml(status.text)}. Abrir detalles"
+            title="Abrir bomba de la piscina"
+            data-action="more-info" data-entity="${escapeHtml(pump.entity)}">
             <span class="summary-row-icon ${status.tone}"><ha-icon icon="mdi:pool"></ha-icon></span>
             <span class="summary-row-label">Piscina</span>
             <span class="summary-row-value ${status.tone}">${escapeHtml(status.text)}</span>
-            <span class="switch ${pump.on ? "on" : ""}" aria-hidden="true"></span>
+            <ha-icon class="summary-row-chevron" icon="mdi:chevron-right"></ha-icon>
           </button>`
         : `
           <div class="summary-row">

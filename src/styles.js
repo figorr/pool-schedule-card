@@ -216,6 +216,10 @@ ha-card { overflow: hidden; }
 }
 .summary-row-button:hover { background: rgba(127, 127, 127, 0.1); }
 .summary-row-button:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 0; }
+.summary-row-chevron {
+  flex: none; color: var(--secondary-text-color, #727272); opacity: 0.55;
+  --mdc-icon-size: 18px;
+}
 .summary-row-icon, .summary-item-icon {
   display: flex; align-items: center; justify-content: center; flex: none; width: 22px;
   color: var(--secondary-text-color, #727272); --mdc-icon-size: 18px;
