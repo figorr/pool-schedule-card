@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/figorr/pool-schedule-card/compare/v1.0.0...v1.1.0) (2026-12-28)
+
+
+### Features
+
+* add conditional running summary block ([2ca24e0](https://github.com/figorr/pool-schedule-card/commit/2ca24e048e2f9066767d3107e5f7b0b558b61526))
+
 # 1.0.0 (2026-12-28)
 
 
