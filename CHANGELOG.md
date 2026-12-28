@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/figorr/pool-schedule-card/compare/v1.1.1...v1.2.0) (2026-12-28)
+
+
+### Features
+
+* place status summary above tabs and always show pool status ([9b21262](https://github.com/figorr/pool-schedule-card/commit/9b2126266d4e2158f4b8c32010bfe2cfad5f6360))
+
 ## [1.1.1](https://github.com/figorr/pool-schedule-card/compare/v1.1.0...v1.1.1) (2026-12-28)
 
 
