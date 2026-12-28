@@ -77,7 +77,8 @@ class PoolScheduleCard extends HTMLElement {
     const r = this._resolved || resolveConfig(this._config || {});
     const mode = this._selectedMode && r.modes.includes(this._selectedMode) ? this._selectedMode : r.modes[0];
     const sizes = { manual: 5, horario: 15, mejores: 25, tiempo: 8 };
-    return r.modes.length === 0 ? 4 : sizes[mode] || 5;
+    const size = r.modes.length === 0 ? 4 : sizes[mode] || 5;
+    return this._hass && this._summaryVisible(r) ? size + 5 : size;
   }
 
   /* ----------------------------- Render ----------------------------- */
@@ -132,6 +133,7 @@ class PoolScheduleCard extends HTMLElement {
       r.icon,
       r.modes.join(","),
       r.nextAttribute,
+      r.summary,
       JSON.stringify(r.entities),
     ];
     const seen = new Set();
@@ -163,9 +165,11 @@ class PoolScheduleCard extends HTMLElement {
   }
 
   _template(r) {
+    const summary = this._renderSummary(r);
     let body = "";
     if (r.modes.length === 0) {
       body = `
+        ${summary}
         <div class="empty">
           <ha-icon icon="mdi:eye-off-outline"></ha-icon>
           <strong>No hay modos visibles</strong>
@@ -175,7 +179,7 @@ class PoolScheduleCard extends HTMLElement {
       const selected = this._selectedMode || r.modes[0];
       const meta = MODE_META[selected];
       const tabs = r.modes.length > 1 ? this._renderTabs(r, selected) : "";
-      body = `${tabs}<div class="panel" role="tabpanel" aria-label="${escapeHtml(meta.label)}">${this._renderMode(r, selected)}</div>`;
+      body = `${tabs}${summary}<div class="panel" role="tabpanel" aria-label="${escapeHtml(meta.label)}">${this._renderMode(r, selected)}</div>`;
     }
     return `<ha-card><div class="card-content">${this._renderHeader(r)}${body}</div></ha-card>`;
   }
@@ -238,6 +242,274 @@ class PoolScheduleCard extends HTMLElement {
       })
       .join("");
     return `<div class="tabs" role="tablist" aria-label="Modos de encendido">${buttons}</div>`;
+  }
+
+  /* ------------------------- Resumen en marcha ------------------------- */
+
+  _summaryVisible(r) {
+    if (r.summary === "off") return false;
+    if (r.summary === "always") return true;
+    const pumpEntity = r.entities.pump;
+    const pumpOn = Boolean(pumpEntity && this._hass.states[pumpEntity]?.state === "on");
+    return pumpOn || MODES.some((mode) => this._isModeActive(r, mode));
+  }
+
+  _summaryPoolStatus(r) {
+    const stateEntity = r.entities.pool_state;
+    const poolState = stateEntity ? this._hass.states[stateEntity] : null;
+    if (poolState && !UNAVAILABLE_STATES.has(poolState.state)) {
+      const text = String(poolState.state).trim();
+      if (text) {
+        const lower = text.toLowerCase();
+        let tone = "neutral";
+        if (lower === "encendida" || lower === "on") tone = "ok";
+        else if (lower === "apagada" || lower === "off") tone = "bad";
+        return { text, tone };
+      }
+    }
+
+    const pumpEntity = r.entities.pump;
+    const pumpState = pumpEntity ? this._hass.states[pumpEntity] : null;
+    if (pumpState && !UNAVAILABLE_STATES.has(pumpState.state)) {
+      return pumpState.state === "on"
+        ? { text: "Encendida", tone: "ok" }
+        : { text: "Apagada", tone: "bad" };
+    }
+    return null;
+  }
+
+  _summaryNowItems(r) {
+    const ents = r.entities;
+    const now = Date.now();
+    const items = [];
+
+    if (this._isModeActive(r, "manual")) {
+      items.push({
+        icon: MODE_META.manual.icon,
+        title: MODE_META.manual.label,
+        sub: "",
+        value: "Activo",
+        timer: null,
+      });
+    }
+
+    // Los tramos solo cuentan como activos si su modo también lo está.
+    const horarioActive = this._isModeActive(r, "horario");
+    let horarioTramos = 0;
+    if (horarioActive) {
+      for (const tramo of HORARIO_TRAMOS) {
+        const id = tramo.id;
+        if (!this._stateOn(ents[`horario_${id}_enabled`])) continue;
+        horarioTramos += 1;
+        const on = this._clockText(ents[`horario_${id}_on`]);
+        const off = this._clockText(ents[`horario_${id}_off`]);
+        const range = on && off ? `${on} – ${off}` : on || off;
+        const timer = this._summaryTimer(ents[`horario_${id}_timer`], now);
+        let sub = range;
+        if (timer?.paused) sub = range ? `En pausa · ${range}` : "En pausa";
+        items.push({
+          icon: MODE_META.horario.icon,
+          title: `Horario · ${tramo.title}`,
+          sub,
+          value: "Activo",
+          timer,
+        });
+      }
+    }
+    if (horarioActive && horarioTramos === 0) {
+      items.push({
+        icon: MODE_META.horario.icon,
+        title: MODE_META.horario.label,
+        sub: "Sin tramos activos",
+        value: "Activado",
+        timer: null,
+      });
+    }
+
+    const mejoresActive = this._isModeActive(r, "mejores");
+    let mejoresTramos = 0;
+    if (mejoresActive) {
+      for (const tramo of MEJORES_TRAMOS) {
+        const p = `mejores_${tramo.id}`;
+        if (!this._stateOn(ents[`${p}_enabled`])) continue;
+        mejoresTramos += 1;
+        const timer = this._summaryTimer(ents[`${p}_timer`], now);
+        const subParts = [];
+        if (timer?.paused) subParts.push("En pausa");
+        const next = this._nextHourText(ents[`${p}_next`], r.nextAttribute);
+        if (next) subParts.push(`Próxima ${next}`);
+        const cycles = this._validStateText(ents[`${p}_cycles`]);
+        if (cycles) subParts.push(`Ciclos ${cycles}`);
+        items.push({
+          icon: MODE_META.mejores.icon,
+          title: `Mejores horas · ${tramo.title}`,
+          sub: subParts.join(" · "),
+          value: "Activo",
+          timer,
+        });
+      }
+    }
+    if (mejoresActive && mejoresTramos === 0) {
+      items.push({
+        icon: MODE_META.mejores.icon,
+        title: MODE_META.mejores.label,
+        sub: "Sin tramos activos",
+        value: "Activado",
+        timer: null,
+      });
+    }
+
+    if (this._isModeActive(r, "tiempo")) {
+      const timer = this._summaryTimer(ents.tiempo_timer, now);
+      items.push({
+        icon: MODE_META.tiempo.icon,
+        title: MODE_META.tiempo.label,
+        sub: timer?.paused ? "En pausa" : "",
+        value: "Activo",
+        timer,
+      });
+    }
+
+    const totalTimer = this._summaryTimer(ents.total_timer, now);
+    if (totalTimer && (totalTimer.active || totalTimer.paused)) {
+      items.push({
+        icon: "mdi:timer-sand",
+        title: "Tiempo total",
+        sub: totalTimer.paused ? "En pausa" : "",
+        value: "",
+        timer: totalTimer,
+      });
+    }
+
+    return items;
+  }
+
+  _summaryActions(r) {
+    const rows = [];
+    const nextStart = this._validTimeText(r.entities.next_start);
+    if (nextStart) rows.push({ icon: "mdi:play-circle-outline", label: "Próximo encendido", value: nextStart });
+    const nextStop = this._validTimeText(r.entities.next_stop);
+    if (nextStop) rows.push({ icon: "mdi:stop-circle-outline", label: "Próximo apagado", value: nextStop });
+    return rows;
+  }
+
+  _renderSummary(r) {
+    if (!this._summaryVisible(r)) return "";
+
+    const sections = [];
+    const status = this._summaryPoolStatus(r);
+    if (status) {
+      sections.push(`
+        <div class="summary-section">
+          <div class="summary-title">Estado</div>
+          <div class="summary-row">
+            <span class="summary-row-icon ${status.tone}"><ha-icon icon="mdi:pool"></ha-icon></span>
+            <span class="summary-row-label">Piscina</span>
+            <span class="summary-row-value ${status.tone}">${escapeHtml(status.text)}</span>
+          </div>
+        </div>`);
+    }
+
+    const nowItems = this._summaryNowItems(r);
+    const nowHtml = nowItems.length
+      ? nowItems.map((item) => this._renderSummaryItem(item)).join("")
+      : `<div class="summary-empty">Sin modos activos</div>`;
+    sections.push(`
+      <div class="summary-section">
+        <div class="summary-title">Ahora</div>
+        ${nowHtml}
+      </div>`);
+
+    const actions = this._summaryActions(r);
+    if (actions.length) {
+      const rowsHtml = actions
+        .map(
+          (row) => `
+            <div class="summary-row">
+              <span class="summary-row-icon"><ha-icon icon="${escapeHtml(row.icon)}"></ha-icon></span>
+              <span class="summary-row-label">${escapeHtml(row.label)}</span>
+              <span class="summary-row-value">${escapeHtml(row.value)}</span>
+            </div>`
+        )
+        .join("");
+      sections.push(`
+        <div class="summary-section">
+          <div class="summary-title">Próxima acción</div>
+          ${rowsHtml}
+        </div>`);
+    }
+
+    return `<div class="summary" data-summary role="region" aria-label="Resumen en marcha">${sections.join("")}</div>`;
+  }
+
+  _renderSummaryItem(item) {
+    const sub = item.sub ? `<span class="summary-item-sub">${escapeHtml(item.sub)}</span>` : "";
+    let valueHtml;
+    if (item.timer && (item.timer.active || item.timer.paused)) {
+      const cls = item.timer.paused ? "paused" : "active";
+      valueHtml = `<span class="summary-timer ${cls}" data-summary-timer="${escapeHtml(item.timer.entity)}">${escapeHtml(item.timer.text)}</span>`;
+    } else {
+      valueHtml = `<span class="summary-value">${escapeHtml(item.value)}</span>`;
+    }
+    return `
+      <div class="summary-item">
+        <span class="summary-item-icon"><ha-icon icon="${escapeHtml(item.icon)}"></ha-icon></span>
+        <span class="summary-item-text">
+          <span class="summary-item-title">${escapeHtml(item.title)}</span>
+          ${sub}
+        </span>
+        ${valueHtml}
+      </div>`;
+  }
+
+  _summaryTimer(entity, now) {
+    if (!entity) return null;
+    const st = this._hass.states[entity];
+    if (!st || UNAVAILABLE_STATES.has(st.state)) return null;
+    if (st.state !== "active" && st.state !== "paused" && st.state !== "idle") return null;
+    const info = timerInfo(st, now);
+    return { entity, text: info.text, active: info.active, paused: info.paused, idle: info.idle };
+  }
+
+  _stateOn(entity) {
+    return Boolean(entity && this._hass.states[entity]?.state === "on");
+  }
+
+  _clockText(entity) {
+    if (!entity) return "";
+    const st = this._hass.states[entity];
+    if (!st || UNAVAILABLE_STATES.has(st.state) || !String(st.state).trim()) return "";
+    const text = formatDatetimeState(st);
+    return text === "--:--" || text === "--" ? "" : text;
+  }
+
+  _validStateText(entity) {
+    if (!entity) return "";
+    const st = this._hass.states[entity];
+    if (!st || UNAVAILABLE_STATES.has(st.state)) return "";
+    const text = String(st.state).trim();
+    if (!text || text === "unknown" || text === "--") return "";
+    return text;
+  }
+
+  _nextHourText(entity, attribute) {
+    if (!entity) return "";
+    const st = this._hass.states[entity];
+    if (!st || UNAVAILABLE_STATES.has(st.state)) return "";
+    const raw = (st.attributes || {})[attribute];
+    if (raw === undefined || raw === null) return "";
+    const text = String(raw).trim();
+    if (!text || UNAVAILABLE_STATES.has(text) || /^[-\s:]+$/.test(text)) return "";
+    return text;
+  }
+
+  _validTimeText(entity) {
+    if (!entity) return "";
+    const st = this._hass.states[entity];
+    if (!st || UNAVAILABLE_STATES.has(st.state)) return "";
+    const text = String(st.state).trim();
+    if (!text || UNAVAILABLE_STATES.has(text) || /^[-\s:]+$/.test(text)) return "";
+    return text.replace(/^(\d{1,2}:\d{2}):\d{2}$/, "$1");
   }
 
   _renderMode(r, mode) {
@@ -550,6 +822,16 @@ class PoolScheduleCard extends HTMLElement {
       const cls = info.active || info.paused ? "active" : info.idle ? "muted" : "error";
       el.textContent = text;
       el.className = `row-value ${cls}`;
+    });
+
+    root.querySelectorAll("[data-summary-timer]").forEach((el) => {
+      const entity = el.dataset.summaryTimer;
+      const st = entity ? this._hass.states[entity] : null;
+      if (!st) return;
+      const info = timerInfo(st, now);
+      if (!info.active && !info.paused) return;
+      el.textContent = info.text;
+      el.className = `summary-timer ${info.paused ? "paused" : "active"}`;
     });
   }
 

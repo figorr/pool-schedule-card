@@ -30,3 +30,13 @@ test("editor fields declare a domain for entity pickers", () => {
     assert.ok(allowed.has(field.domain), `${field.key} has unexpected domain ${field.domain}`);
   }
 });
+
+test("summary group exposes the four summary entities as optional", () => {
+  const group = EDITOR_GROUPS.find((entry) => entry.id === "resumen");
+  assert.ok(group);
+  assert.deepEqual(
+    group.fields.map((field) => field.key),
+    ["pool_state", "next_start", "next_stop", "total_timer"]
+  );
+  assert.ok(group.fields.every((field) => field.optional === true));
+});

@@ -2,9 +2,22 @@ import {
   DEFAULT_ENTITIES,
   DEFAULT_ICON,
   DEFAULT_NEXT_ATTRIBUTE,
+  DEFAULT_SUMMARY,
   DEFAULT_TITLE,
   MODES,
+  SUMMARY_OPTIONS,
 } from "./constants.js";
+
+const SUMMARY_VALUES = new Set(SUMMARY_OPTIONS.map((option) => option.value));
+
+function resolveSummary(value) {
+  if (typeof value === "boolean") return value ? "always" : "off";
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (SUMMARY_VALUES.has(normalized)) return normalized;
+  }
+  return DEFAULT_SUMMARY;
+}
 
 /**
  * Resuelve la configuración de la tarjeta combinando los valores por defecto
@@ -46,6 +59,7 @@ export function resolveConfig(config) {
       typeof cfg.next_attribute === "string" && cfg.next_attribute.trim()
         ? cfg.next_attribute.trim()
         : DEFAULT_NEXT_ATTRIBUTE,
+    summary: resolveSummary(cfg.summary),
     entities,
   };
 }

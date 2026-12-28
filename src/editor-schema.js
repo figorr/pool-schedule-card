@@ -110,6 +110,41 @@ export const EDITOR_GROUPS = [
       },
     ],
   },
+  {
+    id: "resumen",
+    title: "Resumen en marcha",
+    icon: "mdi:play-circle-outline",
+    fields: [
+      {
+        key: "pool_state",
+        label: "Estado de la piscina",
+        domain: "sensor",
+        optional: true,
+        help: "Sensor con el estado global (Encendida/Apagada). Si se deja vacío se usa el estado de la bomba.",
+      },
+      {
+        key: "next_start",
+        label: "Próxima hora de encendido",
+        domain: "sensor",
+        optional: true,
+        help: "Se muestra en «Próxima acción» cuando tiene una hora válida.",
+      },
+      {
+        key: "next_stop",
+        label: "Próxima hora de apagado",
+        domain: "sensor",
+        optional: true,
+        help: "Se muestra en «Próxima acción» cuando tiene una hora válida.",
+      },
+      {
+        key: "total_timer",
+        label: "Temporizador total",
+        domain: "timer",
+        optional: true,
+        help: "Temporizador con el tiempo total restante. Solo se muestra si está activo o en pausa.",
+      },
+    ],
+  },
 ];
 
 export const EDITOR_FIELDS = {};

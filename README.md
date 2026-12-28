@@ -4,14 +4,19 @@ Tarjeta personalizada de Home Assistant para controlar todos los modos de encend
 
 Sustituye las cuatro tarjetas `entities` (Manual, Horario, Mejores horas y Tiempo) por una sola tarjeta con pestañas.
 
-| Modo activo en segundo plano | Tema oscuro | Horario | Editor visual |
+| Pestaña activa y resumen «En marcha» | Tema oscuro | Horario | Editor visual |
 | --- | --- | --- | --- |
-| ![Pestaña activa resaltada](docs/preview-highlight.png) | ![Tema oscuro](docs/preview-dark.png) | ![Horario](docs/preview-horario.png) | ![Editor](docs/preview-editor.png) |
+| ![Pestaña activa resaltada y resumen en marcha](docs/preview-highlight.png) | ![Tema oscuro](docs/preview-dark.png) | ![Horario](docs/preview-horario.png) | ![Editor](docs/preview-editor.png) |
 
 ## Características
 
 - **Una sola tarjeta** con pestañas para los modos: `Manual`, `Horario`, `Mejores horas` y `Tiempo`.
 - **Pestaña del modo activo resaltada**: la pestaña seleccionada se muestra en color sólido, y cualquier otro modo que esté encendido en ese momento aparece con un fondo tintado, texto en color primario y un punto indicador. Así se ve de un vistazo, por ejemplo, que *Mejores horas* está activo aunque estés viendo *Manual*.
+- **Bloque «En marcha»**: cuando hay algún modo activo o la bomba está encendida, aparece un resumen informativo con:
+  - **Estado**: piscina encendida o apagada.
+  - **Ahora**: modos y tramos activos de todos los modos (aunque no sean la pestaña seleccionada), con su temporizador, ciclos y próxima hora.
+  - **Próxima acción**: próxima hora de encendido y de apagado.
+  Es solo informativo: los interruptores siguen en sus pestañas. No incluye clorador ni calidad del agua, que corresponden a [BSV Touch Evo Card](https://github.com/figorr/bsv-touch-evo-card).
 - **Cabecera con estado real**: muestra si la bomba está encendida, qué modo(s) están activos y la cuenta atrás del temporizador activo.
 - **Pestañas de solo visualización**: cambiar de pestaña no enciende ni apaga nada; cada modo se activa con su propio interruptor.
 - **Controles modernos**:
@@ -23,7 +28,8 @@ Sustituye las cuatro tarjetas `entities` (Manual, Horario, Mejores horas y Tiemp
 - **Editor visual** en la UI de Home Assistant:
   - Título e icono.
   - Selector de **modos visibles** (con insignia `Oculto` en los grupos de entidades de modos no visibles).
-  - Todas las entidades agrupadas por modo y tramo, con autocompletado, estado actual y valor por defecto.
+  - **Mostrar resumen**: `Automático` (modo activo o bomba encendida), `Siempre visible` u `Oculto`.
+  - Todas las entidades agrupadas por modo, tramo y **Resumen en marcha**, con autocompletado, estado actual y valor por defecto.
   - Botón para restablecer las entidades por defecto.
 - **Overrides por YAML** para cualquier opción o entidad.
 - **Sin dependencias externas en tiempo de ejecución**: un único bundle `dist/pool-schedule-card.js` con la tarjeta y el editor.
@@ -78,6 +84,7 @@ type: custom:pool-schedule-card
 type: custom:pool-schedule-card
 title: Piscina
 icon: mdi:pool
+summary: auto
 modes:
   - manual
   - horario
@@ -115,7 +122,8 @@ Desde el propio editor de la tarjeta (icono del lápiz) puedes configurar todo s
 | `icon` | string | `mdi:pool` | Icono de la cabecera. |
 | `modes` | lista | `[manual, horario, mejores, tiempo]` | Modos visibles. Las pestañas se muestran siempre en el orden canónico: `manual`, `horario`, `mejores`, `tiempo`. |
 | `next_attribute` | string | `tiempo` | Atributo de los sensores de siguiente hora (modo Mejores horas). |
-| `entities` | objeto | ver tabla inferior | Overrides de entidades. Cualquier clave omitida usa su valor por defecto. |
+| `summary` | string | `auto` | Cuándo mostrar el bloque «En marcha»: `auto` (con algún modo activo o la bomba encendida), `always` (siempre) u `off` (oculto). También acepta `true`/`false` como alias de `always`/`off`. |
+| `entities` | objeto | ver tabla inferior | Overrides de entidades. Cualquier clave omitida usa su valor por defecto. Las cuatro entidades del resumen son opcionales. |
 
 ### Entidades por defecto
 
@@ -168,7 +176,15 @@ entities:
   tiempo_horas: input_number.piscina_tiempo_horas
   tiempo_minutos: input_number.piscina_tiempo_minutos
   tiempo_timer: timer.piscina_tiempo
+
+  # Resumen «En marcha» (opcionales; vacío = desactivado)
+  pool_state: sensor.piscina_estado
+  next_start: sensor.piscina_siguiente_hora_dashboard
+  next_stop: sensor.piscina_hora_apagado
+  total_timer: timer.piscina_tiempo_total
 ```
+
+Si `pool_state` se deja vacío, el estado de la piscina se deduce de la entidad `pump` (`Encendida`/`Apagada`). Los sensores de próxima acción sin un valor válido (`--:--`, vacío, desconocido o no disponible) simplemente no se muestran.
 
 ### Sobrescribir solo algunas entidades
 
@@ -187,6 +203,12 @@ En el editor visual, los valores que coinciden con los de por defecto se omiten 
 
 - **Cabecera**: `Bomba encendida/apagada · Modo(s) activo(s) · Quedan HH:MM:SS` (o `En pausa · HH:MM:SS`).
 - **Pestañas**: la seleccionada se muestra sólida; las que tienen su modo encendido pero no están seleccionadas se muestran resaltadas con un punto. Si hay varios modos activos, todos se resaltan.
+- **Resumen «En marcha»**:
+  - En `auto` aparece cuando algún modo está activo o `switch.bomba_piscina` está encendido; `always` lo muestra siempre y `off` lo oculta.
+  - Los tramos de un modo solo aparecen si ese modo está activo. Si un modo está activo pero no tiene tramos activos, se muestra como `Activado · Sin tramos activos`.
+  - Cada tramo activo muestra su temporizador si está en marcha o en pausa; los de *Mejores horas* muestran además la próxima hora y los ciclos.
+  - El temporizador total (`total_timer`) solo aparece si está activo o en pausa.
+  - Las cuentas atrás del resumen se actualizan cada segundo, igual que las del resto de la tarjeta.
 - **Interruptores**: llaman a `input_boolean.toggle` sobre la entidad correspondiente.
 - **Horas**: abren el diálogo nativo (`hass-more-info`) de la entidad `input_datetime`.
 - **Horas/Minutos**: los botones `−` / `+` llaman a `input_number.set_value` respetando `min`, `max` y `step`; pulsar el número abre sus detalles.

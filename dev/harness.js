@@ -169,6 +169,33 @@ function pumpRunning() {
   );
 }
 
+function syncPumpAndSummary() {
+  const running = pumpRunning();
+  setState("switch.bomba_piscina", running ? "on" : "off", {
+    friendly_name: "Bomba piscina",
+  });
+  setState("sensor.piscina_estado", running ? "Encendida" : "Apagada", { icon: "mdi:pool" });
+  setState("sensor.piscina_siguiente_hora_dashboard", running ? "--:--" : "08:00", {
+    hora: running ? "--" : "08",
+    minuto: running ? "--" : "00",
+    icon: "mdi:clock-outline",
+  });
+  setState("sensor.piscina_hora_apagado", running ? "10:00" : "--:--");
+  if (running) {
+    setState("timer.piscina_tiempo_total", "active", {
+      duration: "2:00:00",
+      finishes_at: new Date(now + 7300000).toISOString(),
+      remaining: "2:00:00",
+    });
+  } else {
+    setState("timer.piscina_tiempo_total", "idle", {
+      duration: "1:00:00",
+      finishes_at: undefined,
+      remaining: undefined,
+    });
+  }
+}
+
 function applyScenario(name) {
   setState("input_boolean.piscina_manual", "off");
   setState("input_boolean.piscina_bomba_horaria", "off");
@@ -188,9 +215,7 @@ function applyScenario(name) {
     setState("input_boolean.piscina_manual", "on");
     setState("input_boolean.piscina_bomba", "on");
   }
-  setState("switch.bomba_piscina", pumpRunning() ? "on" : "off", {
-    friendly_name: "Bomba piscina",
-  });
+  syncPumpAndSummary();
 }
 
 applyScenario(scenario);
@@ -201,7 +226,7 @@ function applyService(domain, service, data = {}) {
   const entityId = data.entity_id;
   if (domain === "input_boolean" && service === "toggle" && states[entityId]) {
     setState(entityId, states[entityId].state === "on" ? "off" : "on");
-    setState("switch.bomba_piscina", pumpRunning() ? "on" : "off");
+    syncPumpAndSummary();
   }
   if (domain === "input_number" && service === "set_value" && states[entityId]) {
     const attrs = states[entityId].attributes;

@@ -2,10 +2,12 @@ import {
   DEFAULT_ENTITIES,
   DEFAULT_ICON,
   DEFAULT_NEXT_ATTRIBUTE,
+  DEFAULT_SUMMARY,
   DEFAULT_TITLE,
   EDITOR_TAG,
   MODE_META,
   MODES,
+  SUMMARY_OPTIONS,
 } from "./constants.js";
 import { EDITOR_FIELDS, EDITOR_GROUPS } from "./editor-schema.js";
 import { resolveConfig } from "./config.js";
@@ -117,6 +119,20 @@ class PoolScheduleCardEditor extends HTMLElement {
         </div>
       </section>`;
 
+    const summaryOptions = SUMMARY_OPTIONS.map(
+      (option) => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`
+    ).join("");
+    const summary = `
+      <section>
+        <h3 class="section-title">Resumen en marcha</h3>
+        <div class="section-desc">Mientras la piscina está en marcha, la tarjeta muestra un bloque informativo con el estado, los tramos activos y la próxima acción. No permite apagar nada desde ahí.</div>
+        <label class="field">
+          <span class="field-label">Mostrar resumen</span>
+          <select class="text-input" data-prop="summary">${summaryOptions}</select>
+          <span class="field-help">En automático solo aparece cuando hay algún modo activo o la bomba está encendida.</span>
+        </label>
+      </section>`;
+
     const entities = `
       <section>
         <h3 class="section-title">Entidades</h3>
@@ -136,7 +152,7 @@ class PoolScheduleCardEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>${EDITOR_CSS}</style>
-      <div class="editor">${appearance}${modes}${entities}${footer}</div>
+      <div class="editor">${appearance}${modes}${summary}${entities}${footer}</div>
       ${datalists}`;
 
     this._datalists = {};
@@ -210,12 +226,13 @@ class PoolScheduleCardEditor extends HTMLElement {
     const resolved = resolveConfig(this._config);
     const active = this.shadowRoot.activeElement;
 
-    this.shadowRoot.querySelectorAll("input[data-prop]").forEach((input) => {
+    this.shadowRoot.querySelectorAll("[data-prop]").forEach((input) => {
       if (input === active) return;
       const prop = input.dataset.prop;
       if (prop === "title") input.value = resolved.title;
       else if (prop === "icon") input.value = resolved.icon;
       else if (prop === "next_attribute") input.value = resolved.nextAttribute;
+      else if (prop === "summary") input.value = resolved.summary;
     });
 
     this.shadowRoot.querySelectorAll("input[data-mode]").forEach((input) => {
@@ -319,7 +336,7 @@ class PoolScheduleCardEditor extends HTMLElement {
 
   _handleInput(ev) {
     const target = ev.target;
-    if (!(target instanceof HTMLInputElement)) return;
+    if (!(target instanceof HTMLInputElement) && !(target instanceof HTMLSelectElement)) return;
     if (target.dataset.prop) {
       this._setTopLevel(target.dataset.prop, target.value);
     } else if (target.dataset.entityKey) {
@@ -363,6 +380,9 @@ class PoolScheduleCardEditor extends HTMLElement {
       } else if (prop === "icon") {
         if (!value || value === DEFAULT_ICON) delete cfg.icon;
         else cfg.icon = value;
+      } else if (prop === "summary") {
+        if (!value || value === DEFAULT_SUMMARY) delete cfg.summary;
+        else cfg.summary = value;
       } else if (!value) {
         delete cfg[prop];
       } else {

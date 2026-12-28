@@ -6,6 +6,7 @@ import {
   DEFAULT_ENTITIES,
   DEFAULT_ICON,
   DEFAULT_NEXT_ATTRIBUTE,
+  DEFAULT_SUMMARY,
   DEFAULT_TITLE,
   MODES,
 } from "../src/constants.js";
@@ -15,6 +16,7 @@ test("default config uses every default entity and shows all modes", () => {
   assert.equal(resolved.title, DEFAULT_TITLE);
   assert.equal(resolved.icon, DEFAULT_ICON);
   assert.equal(resolved.nextAttribute, DEFAULT_NEXT_ATTRIBUTE);
+  assert.equal(resolved.summary, DEFAULT_SUMMARY);
   assert.deepEqual(resolved.modes, MODES);
   assert.deepEqual(resolved.entities, DEFAULT_ENTITIES);
 });
@@ -23,7 +25,17 @@ test("every default entity is a valid entity id with a known domain", () => {
   for (const id of Object.values(DEFAULT_ENTITIES)) {
     assert.match(id, /^[a-z_]+\.[a-z0-9_]+$/);
   }
-  assert.equal(Object.keys(DEFAULT_ENTITIES).length, 44);
+  assert.equal(Object.keys(DEFAULT_ENTITIES).length, 48);
+});
+
+test("summary option accepts auto, always, off and booleans", () => {
+  assert.equal(resolveConfig({ summary: "auto" }).summary, "auto");
+  assert.equal(resolveConfig({ summary: " ALWAYS " }).summary, "always");
+  assert.equal(resolveConfig({ summary: "off" }).summary, "off");
+  assert.equal(resolveConfig({ summary: true }).summary, "always");
+  assert.equal(resolveConfig({ summary: false }).summary, "off");
+  assert.equal(resolveConfig({ summary: "otro" }).summary, DEFAULT_SUMMARY);
+  assert.equal(resolveConfig({ summary: 42 }).summary, DEFAULT_SUMMARY);
 });
 
 test("top-level options can be overridden and trimmed", () => {

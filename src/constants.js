@@ -18,6 +18,13 @@ export const EDITOR_TAG = "pool-schedule-card-editor";
 export const DEFAULT_TITLE = "Piscina";
 export const DEFAULT_ICON = "mdi:pool";
 export const DEFAULT_NEXT_ATTRIBUTE = "tiempo";
+export const DEFAULT_SUMMARY = "auto";
+
+export const SUMMARY_OPTIONS = [
+  { value: "auto", label: "Automático (modo activo o bomba encendida)" },
+  { value: "always", label: "Siempre visible" },
+  { value: "off", label: "Oculto" },
+];
 
 export const MODES = ["manual", "horario", "mejores", "tiempo"];
 
@@ -92,6 +99,12 @@ export const DEFAULT_ENTITIES = {
   tiempo_horas: "input_number.piscina_tiempo_horas",
   tiempo_minutos: "input_number.piscina_tiempo_minutos",
   tiempo_timer: "timer.piscina_tiempo",
+
+  // Bloque condicional «En marcha» (informativo)
+  pool_state: "sensor.piscina_estado",
+  next_start: "sensor.piscina_siguiente_hora_dashboard",
+  next_stop: "sensor.piscina_hora_apagado",
+  total_timer: "timer.piscina_tiempo_total",
 };
 
 export const UNAVAILABLE_STATES = new Set(["unavailable", "unknown"]);
