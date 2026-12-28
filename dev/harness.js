@@ -218,12 +218,20 @@ function applyScenario(name) {
     setState("input_boolean.piscina_manual", "on");
   } else if (name === "apagado") {
     // Todos los modos apagados: solo debe verse el estado compacto.
+  } else if (name === "mantenimiento") {
+    // Modos activos con la bomba apagada: parada manual sin tocar los modos.
+    setState("input_boolean.piscina_manual", "on");
+    setState("input_boolean.piscina_bomba", "on");
   } else {
     // mixto: Manual seleccionado y Mejores horas activo en segundo plano
     setState("input_boolean.piscina_manual", "on");
     setState("input_boolean.piscina_bomba", "on");
   }
   syncPumpAndSummary();
+  if (name === "mantenimiento") {
+    setState("switch.bomba_piscina", "off");
+    setState("sensor.piscina_estado", "Apagada", { icon: "mdi:pool" });
+  }
 }
 
 applyScenario(scenario);
@@ -235,6 +243,13 @@ function applyService(domain, service, data = {}) {
   if (domain === "input_boolean" && service === "toggle" && states[entityId]) {
     setState(entityId, states[entityId].state === "on" ? "off" : "on");
     syncPumpAndSummary();
+  }
+  if (domain === "switch" && service === "toggle" && states[entityId]) {
+    const next = states[entityId].state === "on" ? "off" : "on";
+    setState(entityId, next);
+    if (entityId === "switch.bomba_piscina") {
+      setState("sensor.piscina_estado", next === "on" ? "Encendida" : "Apagada", { icon: "mdi:pool" });
+    }
   }
   if (domain === "input_number" && service === "set_value" && states[entityId]) {
     const attrs = states[entityId].attributes;

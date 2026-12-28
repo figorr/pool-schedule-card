@@ -208,6 +208,14 @@ ha-card { overflow: hidden; }
 }
 .summary-row, .summary-item { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px; }
 .summary-item { min-height: 34px; }
+.summary-row-button {
+  box-sizing: border-box; margin: -2px; padding: 4px;
+  border: none; border-radius: 10px; background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: background 0.2s ease;
+}
+.summary-row-button:hover { background: rgba(127, 127, 127, 0.1); }
+.summary-row-button:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 0; }
 .summary-row-icon, .summary-item-icon {
   display: flex; align-items: center; justify-content: center; flex: none; width: 22px;
   color: var(--secondary-text-color, #727272); --mdc-icon-size: 18px;

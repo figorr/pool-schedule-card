@@ -279,6 +279,16 @@ class PoolScheduleCard extends HTMLElement {
     return null;
   }
 
+  _summaryPumpControl(r) {
+    const entity = r.entities.pump;
+    if (!entity) return null;
+    const st = this._hass.states[entity];
+    if (!st || UNAVAILABLE_STATES.has(st.state)) return null;
+    const domain = entity.split(".")[0];
+    if (domain !== "switch" && domain !== "input_boolean") return null;
+    return { entity, on: st.state === "on" };
+  }
+
   _summaryNowItems(r) {
     const ents = r.entities;
     const now = Date.now();
@@ -403,14 +413,28 @@ class PoolScheduleCard extends HTMLElement {
     const sections = [];
     if (status) {
       // El estado de la piscina está siempre visible, esté o no en marcha.
-      sections.push(`
-        <div class="summary-section">
-          <div class="summary-title">Estado</div>
+      const pump = this._summaryPumpControl(r);
+      const statusRow = pump
+        ? `
+          <button type="button" class="summary-row summary-row-button" role="switch"
+            aria-checked="${pump.on}" aria-label="Bomba de la piscina"
+            title="${pump.on ? "Apagar" : "Encender"} bomba de la piscina"
+            data-action="toggle" data-entity="${escapeHtml(pump.entity)}">
+            <span class="summary-row-icon ${status.tone}"><ha-icon icon="mdi:pool"></ha-icon></span>
+            <span class="summary-row-label">Piscina</span>
+            <span class="summary-row-value ${status.tone}">${escapeHtml(status.text)}</span>
+            <span class="switch ${pump.on ? "on" : ""}" aria-hidden="true"></span>
+          </button>`
+        : `
           <div class="summary-row">
             <span class="summary-row-icon ${status.tone}"><ha-icon icon="mdi:pool"></ha-icon></span>
             <span class="summary-row-label">Piscina</span>
             <span class="summary-row-value ${status.tone}">${escapeHtml(status.text)}</span>
-          </div>
+          </div>`;
+      sections.push(`
+        <div class="summary-section">
+          <div class="summary-title">Estado</div>
+          ${statusRow}
         </div>`);
     }
 
@@ -941,8 +965,8 @@ class PoolScheduleCard extends HTMLElement {
       const entity = el.dataset.entity;
       if (!entity) return;
       const domain = entity.split(".")[0];
-      if (domain === "input_boolean") {
-        this._hass.callService("input_boolean", "toggle", { entity_id: entity });
+      if (domain === "input_boolean" || domain === "switch") {
+        this._hass.callService(domain, "toggle", { entity_id: entity });
       }
       return;
     }

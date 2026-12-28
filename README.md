@@ -13,10 +13,10 @@ Sustituye las cuatro tarjetas `entities` (Manual, Horario, Mejores horas y Tiemp
 - **Una sola tarjeta** con pestañas para los modos: `Manual`, `Horario`, `Mejores horas` y `Tiempo`.
 - **Pestaña del modo activo resaltada**: la pestaña seleccionada se muestra en color sólido, y cualquier otro modo que esté encendido en ese momento aparece con un fondo tintado, texto en color primario y un punto indicador. Así se ve de un vistazo, por ejemplo, que *Mejores horas* está activo aunque estés viendo *Manual*.
 - **Estado y resumen «En marcha»**, colocado justo encima de las pestañas de modos (el panel del modo queda siempre debajo de sus pestañas):
-  - **Estado**: piscina encendida (verde) o apagada (rojo), siempre visible en `auto` y `always`.
+  - **Estado**: piscina encendida (verde) o apagada (rojo), siempre visible en `auto` y `always`. La propia fila incorpora un **interruptor para encender o apagar la bomba** (`pump`) sin tocar los modos, tramos ni temporizadores.
   - **Ahora**: solo mientras hay algún modo activo o la bomba está encendida. Muestra los modos y tramos activos de todos los modos (aunque no sean la pestaña seleccionada), con su temporizador, ciclos y próxima hora.
   - **Próxima acción**: próxima hora de encendido y de apagado, también solo mientras está en marcha.
-  Es solo informativo: los interruptores siguen en sus pestañas. No incluye clorador ni calidad del agua, que corresponden a [BSV Touch Evo Card](https://github.com/figorr/bsv-touch-evo-card).
+  Salvo el interruptor de la bomba en **Estado**, el bloque es solo informativo: los interruptores de modos y tramos siguen en sus pestañas. No incluye clorador ni calidad del agua, que corresponden a [BSV Touch Evo Card](https://github.com/figorr/bsv-touch-evo-card).
 - **Cabecera con estado real**: muestra si la bomba está encendida, qué modo(s) están activos y la cuenta atrás del temporizador activo.
 - **Pestañas de solo visualización**: cambiar de pestaña no enciende ni apaga nada; cada modo se activa con su propio interruptor.
 - **Controles modernos**:
@@ -207,11 +207,12 @@ En el editor visual, los valores que coinciden con los de por defecto se omiten 
 - **Estado y resumen «En marcha»** (encima de las pestañas):
   - En `auto`, el **Estado** está siempre visible (en una tarjeta compacta cuando la piscina no está en marcha) y los bloques **Ahora** y **Próxima acción** aparecen solo cuando algún modo está activo o `switch.bomba_piscina` está encendido. `always` muestra estado y detalles siempre; `off` oculta todo el bloque.
   - Si `pool_state` no está disponible, el estado se deduce de la bomba (`Encendida`/`Apagada`).
+  - El **interruptor de la bomba** de la fila `Piscina` llama a `switch.toggle` (o `input_boolean.toggle`) sobre la entidad `pump`. Apagar la bomba no modifica los modos, tramos ni temporizadores; si la entidad `pump` no existe, no está disponible o está vacía, la fila se muestra sin interruptor. Con `summary: off` tampoco se muestra el interruptor.
   - Los tramos de un modo solo aparecen si ese modo está activo. Si un modo está activo pero no tiene tramos activos, se muestra como `Activado · Sin tramos activos`.
   - Cada tramo activo muestra su temporizador si está en marcha o en pausa; los de *Mejores horas* muestran además la próxima hora y los ciclos.
   - El temporizador total (`total_timer`) solo aparece si está activo o en pausa.
   - Las cuentas atrás del resumen se actualizan cada segundo, igual que las del resto de la tarjeta.
-- **Interruptores**: llaman a `input_boolean.toggle` sobre la entidad correspondiente.
+- **Interruptores**: los modos y tramos llaman a `input_boolean.toggle`; el interruptor de la bomba del bloque Estado llama a `switch.toggle` sobre la entidad `pump`.
 - **Horas**: abren el diálogo nativo (`hass-more-info`) de la entidad `input_datetime`.
 - **Horas/Minutos**: los botones `−` / `+` llaman a `input_number.set_value` respetando `min`, `max` y `step`; pulsar el número abre sus detalles.
 - **Temporizadores**: se calcula el tiempo restante con `finishes_at` (activo) o `remaining` (en pausa) y se actualiza cada segundo mientras haya algún temporizador activo.

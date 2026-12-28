@@ -100,7 +100,7 @@ export const DEFAULT_ENTITIES = {
   tiempo_minutos: "input_number.piscina_tiempo_minutos",
   tiempo_timer: "timer.piscina_tiempo",
 
-  // Bloque condicional «En marcha» (informativo)
+  // Bloque condicional «En marcha» (switch de bomba en Estado y resto informativo)
   pool_state: "sensor.piscina_estado",
   next_start: "sensor.piscina_siguiente_hora_dashboard",
   next_stop: "sensor.piscina_hora_apagado",
