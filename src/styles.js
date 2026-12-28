@@ -109,6 +109,9 @@ ha-card { overflow: hidden; }
 .tile.unavailable { cursor: default; opacity: 0.7; }
 .tile.unavailable:hover { background: rgba(127, 127, 127, 0.1); }
 .tile.unavailable .tile-icon { color: var(--error-color, #f44336); }
+.tile.locked { cursor: default; opacity: 0.55; }
+.tile.locked:hover { background: rgba(127, 127, 127, 0.1); }
+.tramo .tile.locked:hover { background: transparent; }
 .tile.compact { padding: 7px 8px; gap: 10px; border-radius: 10px; }
 .tile.compact .tile-icon { width: 32px; height: 32px; --mdc-icon-size: 18px; }
 .tile.compact .tile-name { font-size: 14px; }
@@ -140,6 +143,7 @@ ha-card { overflow: hidden; }
 .tramo .tile:focus-visible { outline-offset: -2px; }
 .tramo-body { display: flex; flex-direction: column; padding: 0 0 4px; }
 .tramo > .tramo-body:first-child { padding-top: 4px; }
+.tramo.locked .tramo-body { opacity: 0.55; }
 
 /* Filas de datos */
 .row {
@@ -149,6 +153,7 @@ ha-card { overflow: hidden; }
   font: inherit; text-align: left;
 }
 .row-button { cursor: pointer; transition: background 0.2s ease; }
+.row.locked { cursor: default; }
 .row-button:hover { background: rgba(127, 127, 127, 0.1); }
 .row-button:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
 .row-icon {

@@ -8,6 +8,7 @@ Tarjeta personalizada de Home Assistant para controlar todos los modos de encend
 
 - **Una sola tarjeta** para los modos Manual, Horario, Mejores horas y Tiempo.
 - **Pestaña del modo activo resaltada**: si otro modo está encendido mientras ves una pestaña distinta, su pestaña se muestra tintada con un punto indicador.
+- **Horario secuencial**: P2 solo se habilita con P1 activo y P3 con P2 activo; los tramos bloqueados aparecen atenuados con un candado y no se pueden configurar.
 - **Cabecera con estado real** de la bomba, modos activos y cuenta atrás del temporizador.
 - **Estado y bloque «En marcha»**, encima de las pestañas de modos: el estado de la piscina (verde/rojo) está siempre visible y, cuando hay un modo activo o la bomba encendida, se añaden los modos y tramos activos (temporizadores, ciclos y próxima hora) y la próxima acción (encendido/apagado). Configurable en `auto`, `always` u `off`.
 - **Controles modernos**: tiles para interruptores, horas que abren el diálogo nativo de HA, botones `−`/`+` para horas y minutos, y sensores de siguiente hora y ciclos.

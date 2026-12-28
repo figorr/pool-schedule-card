@@ -203,6 +203,7 @@ En el editor visual, los valores que coinciden con los de por defecto se omiten 
 
 - **Cabecera**: `Bomba encendida/apagada · Modo(s) activo(s) · Quedan HH:MM:SS` (o `En pausa · HH:MM:SS`).
 - **Pestañas**: la seleccionada se muestra sólida; las que tienen su modo encendido pero no están seleccionadas se muestran resaltadas con un punto. Si hay varios modos activos, todos se resaltan.
+- **Horario secuencial**: `P1` está siempre habilitado; `P2` solo se habilita cuando el interruptor de `P1` está activo, y `P3` solo cuando el de `P2` está activo. Mientras un tramo está bloqueado, su interruptor, horas y duración aparecen atenuados con un candado y el texto `Requiere P1` o `Requiere P2`, y no se pueden modificar. Es una restricción de la interfaz: las automatizaciones de Home Assistant o Node-RED siguen siendo la fuente de verdad.
 - **Estado y resumen «En marcha»** (encima de las pestañas):
   - En `auto`, el **Estado** está siempre visible (en una tarjeta compacta cuando la piscina no está en marcha) y los bloques **Ahora** y **Próxima acción** aparecen solo cuando algún modo está activo o `switch.bomba_piscina` está encendido. `always` muestra estado y detalles siempre; `off` oculta todo el bloque.
   - Si `pool_state` no está disponible, el estado se deduce de la bomba (`Encendida`/`Apagada`).

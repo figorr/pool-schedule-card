@@ -542,6 +542,34 @@ class PoolScheduleCard extends HTMLElement {
     });
   }
 
+  _horarioTramoRequirement(r, id) {
+    const ents = r.entities;
+    if (id === "p2") {
+      return this._stateOn(ents.horario_p1_enabled) ? "" : "P1";
+    }
+    if (id === "p3") {
+      if (!this._stateOn(ents.horario_p1_enabled)) return "P1";
+      return this._stateOn(ents.horario_p2_enabled) ? "" : "P2";
+    }
+    return "";
+  }
+
+  _isLockedHorarioEntity(r, entity) {
+    if (!entity) return false;
+    for (const tramo of HORARIO_TRAMOS) {
+      if (!this._horarioTramoRequirement(r, tramo.id)) continue;
+      const id = tramo.id;
+      const related = [
+        r.entities[`horario_${id}_enabled`],
+        r.entities[`horario_${id}_on`],
+        r.entities[`horario_${id}_off`],
+        r.entities[`horario_${id}_timer`],
+      ];
+      if (related.includes(entity)) return true;
+    }
+    return false;
+  }
+
   _renderHorario(r) {
     const ents = r.entities;
     let html = this._renderSwitchTile(ents.horario_auto, {
@@ -552,18 +580,32 @@ class PoolScheduleCard extends HTMLElement {
     });
     for (const tramo of HORARIO_TRAMOS) {
       const id = tramo.id;
-      html += `<div class="tramo">`;
+      const requirement = this._horarioTramoRequirement(r, id);
+      const locked = Boolean(requirement);
+      html += `<div class="tramo ${locked ? "locked" : ""}">`;
       html += this._renderSwitchTile(ents[`horario_${id}_enabled`], {
         name: `Tramo ${tramo.title}`,
         icon: "mdi:clock-outline",
         onText: "Activo",
         offText: "Inactivo",
         compact: true,
+        disabled: locked,
+        disabledText: `Requiere ${requirement}`,
       });
       html += `<div class="tramo-body">`;
-      html += this._renderDatetimeRow(ents[`horario_${id}_on`], `${tramo.title} ON`, "mdi:clock-outline");
-      html += this._renderDatetimeRow(ents[`horario_${id}_off`], `${tramo.title} OFF`, "mdi:clock-outline");
-      html += this._renderTimerRow(ents[`horario_${id}_timer`], `Duración ${tramo.title}`);
+      html += this._renderDatetimeRow(
+        ents[`horario_${id}_on`],
+        `${tramo.title} ON`,
+        "mdi:clock-outline",
+        locked
+      );
+      html += this._renderDatetimeRow(
+        ents[`horario_${id}_off`],
+        `${tramo.title} OFF`,
+        "mdi:clock-outline",
+        locked
+      );
+      html += this._renderTimerRow(ents[`horario_${id}_timer`], `Duración ${tramo.title}`, locked);
       html += `</div></div>`;
     }
     return html;
@@ -636,6 +678,21 @@ class PoolScheduleCard extends HTMLElement {
         </div>`;
     }
 
+    if (opts.disabled) {
+      const lockedText = opts.disabledText || "No disponible";
+      return `
+        <button type="button" class="tile locked ${compact ? "compact" : ""}"
+          role="switch" aria-checked="${on}" aria-disabled="true" disabled
+          data-entity="${escapeHtml(entity)}" title="${escapeHtml(lockedText)}">
+          <span class="tile-icon"><ha-icon icon="mdi:lock-outline"></ha-icon></span>
+          <span class="tile-text">
+            <span class="tile-name">${escapeHtml(opts.name)}</span>
+            <span class="tile-state">${escapeHtml(lockedText)}</span>
+          </span>
+          <span class="switch ${on ? "on" : ""}" aria-hidden="true"></span>
+        </button>`;
+    }
+
     const stateText = on ? opts.onText : opts.offText;
     return `
       <button type="button" class="tile ${on ? "on" : ""} ${compact ? "compact" : ""}"
@@ -658,11 +715,20 @@ class PoolScheduleCard extends HTMLElement {
       </div>`;
   }
 
-  _renderDatetimeRow(entity, label, icon) {
+  _renderDatetimeRow(entity, label, icon, disabled = false) {
     if (!entity) return this._renderStaticErrorRow(icon, label, "Sin configurar");
     const st = this._hass.states[entity];
     if (!st) return this._renderStaticErrorRow(icon, label, "Entidad no encontrada");
     if (UNAVAILABLE_STATES.has(st.state)) return this._renderStaticErrorRow(icon, label, "No disponible");
+
+    if (disabled) {
+      return `
+        <div class="row locked" aria-disabled="true">
+          <span class="row-icon"><ha-icon icon="${icon}"></ha-icon></span>
+          <span class="row-label">${escapeHtml(label)}</span>
+          <span class="row-value">${escapeHtml(formatDatetimeState(st))}</span>
+        </div>`;
+    }
 
     return `
       <button type="button" class="row row-button" data-action="more-info" data-entity="${escapeHtml(entity)}"
@@ -740,7 +806,7 @@ class PoolScheduleCard extends HTMLElement {
       </div>`;
   }
 
-  _renderTimerRow(entity, label) {
+  _renderTimerRow(entity, label, disabled = false) {
     const icon = "mdi:timer-outline";
     if (!entity) return this._renderStaticErrorRow(icon, label, "Sin configurar");
     const st = this._hass.states[entity];
@@ -749,6 +815,14 @@ class PoolScheduleCard extends HTMLElement {
     const info = timerInfo(st, Date.now());
     const text = info.paused ? `${info.text} (pausado)` : info.text;
     const cls = info.active ? "active" : info.paused ? "active" : info.idle ? "muted" : "error";
+    if (disabled) {
+      return `
+        <div class="row locked" aria-disabled="true">
+          <span class="row-icon"><ha-icon icon="${icon}"></ha-icon></span>
+          <span class="row-label">${escapeHtml(label)}</span>
+          <span class="row-value ${cls}" data-timer-value="${escapeHtml(entity)}">${escapeHtml(text)}</span>
+        </div>`;
+    }
     return `
       <button type="button" class="row row-button" data-action="more-info" data-entity="${escapeHtml(entity)}"
         title="Ver ${escapeHtml(label)}">
@@ -860,6 +934,9 @@ class PoolScheduleCard extends HTMLElement {
     }
 
     if (!this._hass) return;
+
+    const resolved = this._resolved || resolveConfig(this._config || {});
+    if (el.dataset.entity && this._isLockedHorarioEntity(resolved, el.dataset.entity)) return;
 
     if (action === "toggle") {
       const entity = el.dataset.entity;

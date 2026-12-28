@@ -201,9 +201,15 @@ function applyScenario(name) {
   setState("input_boolean.piscina_bomba_horaria", "off");
   setState("input_boolean.piscina_bomba", "off");
   setState("input_boolean.piscina_tiempo", "off");
+  setState("input_boolean.piscina_p1", "on");
+  setState("input_boolean.piscina_p2", "off");
+  setState("input_boolean.piscina_p3", "off");
 
   if (name === "horario") {
     setState("input_boolean.piscina_bomba_horaria", "on");
+  } else if (name === "horario-bloqueado") {
+    setState("input_boolean.piscina_bomba_horaria", "on");
+    setState("input_boolean.piscina_p1", "off");
   } else if (name === "mejores") {
     setState("input_boolean.piscina_bomba", "on");
   } else if (name === "tiempo") {
