@@ -1,3 +1,10 @@
+## [1.5.1](https://github.com/figorr/pool-schedule-card/compare/v1.5.0...v1.5.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* collapse mode panels on view change and reconnect ([ad96abc](https://github.com/figorr/pool-schedule-card/commit/ad96abc28e95932771379190b1a5c044bf300512))
+
 # [1.5.0](https://github.com/figorr/pool-schedule-card/compare/v1.4.1...v1.5.0) (2026-12-28)
 
 
