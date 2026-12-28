@@ -21,9 +21,9 @@ export const DEFAULT_NEXT_ATTRIBUTE = "tiempo";
 export const DEFAULT_SUMMARY = "auto";
 
 export const SUMMARY_OPTIONS = [
-  { value: "auto", label: "Automático (modo activo o bomba encendida)" },
-  { value: "always", label: "Siempre visible" },
-  { value: "off", label: "Oculto" },
+  { value: "auto", label: "Automático (estado siempre; detalles en marcha)" },
+  { value: "always", label: "Siempre visible (estado y detalles)" },
+  { value: "off", label: "Oculto (sin estado ni resumen)" },
 ];
 
 export const MODES = ["manual", "horario", "mejores", "tiempo"];

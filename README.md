@@ -4,18 +4,18 @@ Tarjeta personalizada de Home Assistant para controlar todos los modos de encend
 
 Sustituye las cuatro tarjetas `entities` (Manual, Horario, Mejores horas y Tiempo) por una sola tarjeta con pestañas.
 
-| Pestaña activa y resumen «En marcha» | Tema oscuro | Horario | Editor visual |
-| --- | --- | --- | --- |
-| ![Pestaña activa resaltada y resumen en marcha](docs/preview-highlight.png) | ![Tema oscuro](docs/preview-dark.png) | ![Horario](docs/preview-horario.png) | ![Editor](docs/preview-editor.png) |
+| Estado y resumen en marcha | Solo estado (en reposo) | Tema oscuro | Horario | Editor visual |
+| --- | --- | --- | --- | --- |
+| ![Pestaña activa resaltada y resumen en marcha](docs/preview-highlight.png) | ![Estado de la piscina en reposo](docs/preview-idle.png) | ![Tema oscuro](docs/preview-dark.png) | ![Horario](docs/preview-horario.png) | ![Editor](docs/preview-editor.png) |
 
 ## Características
 
 - **Una sola tarjeta** con pestañas para los modos: `Manual`, `Horario`, `Mejores horas` y `Tiempo`.
 - **Pestaña del modo activo resaltada**: la pestaña seleccionada se muestra en color sólido, y cualquier otro modo que esté encendido en ese momento aparece con un fondo tintado, texto en color primario y un punto indicador. Así se ve de un vistazo, por ejemplo, que *Mejores horas* está activo aunque estés viendo *Manual*.
-- **Bloque «En marcha»**: cuando hay algún modo activo o la bomba está encendida, aparece un resumen informativo con:
-  - **Estado**: piscina encendida o apagada.
-  - **Ahora**: modos y tramos activos de todos los modos (aunque no sean la pestaña seleccionada), con su temporizador, ciclos y próxima hora.
-  - **Próxima acción**: próxima hora de encendido y de apagado.
+- **Estado y resumen «En marcha»**, colocado justo encima de las pestañas de modos (el panel del modo queda siempre debajo de sus pestañas):
+  - **Estado**: piscina encendida (verde) o apagada (rojo), siempre visible en `auto` y `always`.
+  - **Ahora**: solo mientras hay algún modo activo o la bomba está encendida. Muestra los modos y tramos activos de todos los modos (aunque no sean la pestaña seleccionada), con su temporizador, ciclos y próxima hora.
+  - **Próxima acción**: próxima hora de encendido y de apagado, también solo mientras está en marcha.
   Es solo informativo: los interruptores siguen en sus pestañas. No incluye clorador ni calidad del agua, que corresponden a [BSV Touch Evo Card](https://github.com/figorr/bsv-touch-evo-card).
 - **Cabecera con estado real**: muestra si la bomba está encendida, qué modo(s) están activos y la cuenta atrás del temporizador activo.
 - **Pestañas de solo visualización**: cambiar de pestaña no enciende ni apaga nada; cada modo se activa con su propio interruptor.
@@ -28,7 +28,7 @@ Sustituye las cuatro tarjetas `entities` (Manual, Horario, Mejores horas y Tiemp
 - **Editor visual** en la UI de Home Assistant:
   - Título e icono.
   - Selector de **modos visibles** (con insignia `Oculto` en los grupos de entidades de modos no visibles).
-  - **Mostrar resumen**: `Automático` (modo activo o bomba encendida), `Siempre visible` u `Oculto`.
+  - **Mostrar estado y resumen**: `Automático` (estado siempre; detalles solo en marcha), `Siempre visible` u `Oculto`.
   - Todas las entidades agrupadas por modo, tramo y **Resumen en marcha**, con autocompletado, estado actual y valor por defecto.
   - Botón para restablecer las entidades por defecto.
 - **Overrides por YAML** para cualquier opción o entidad.
@@ -122,7 +122,7 @@ Desde el propio editor de la tarjeta (icono del lápiz) puedes configurar todo s
 | `icon` | string | `mdi:pool` | Icono de la cabecera. |
 | `modes` | lista | `[manual, horario, mejores, tiempo]` | Modos visibles. Las pestañas se muestran siempre en el orden canónico: `manual`, `horario`, `mejores`, `tiempo`. |
 | `next_attribute` | string | `tiempo` | Atributo de los sensores de siguiente hora (modo Mejores horas). |
-| `summary` | string | `auto` | Cuándo mostrar el bloque «En marcha»: `auto` (con algún modo activo o la bomba encendida), `always` (siempre) u `off` (oculto). También acepta `true`/`false` como alias de `always`/`off`. |
+| `summary` | string | `auto` | Cuándo mostrar el estado y el bloque «En marcha»: `auto` (estado siempre visible; «Ahora» y «Próxima acción» solo con algún modo activo o la bomba encendida), `always` (estado y detalles siempre visibles) u `off` (oculta todo el bloque). También acepta `true`/`false` como alias de `always`/`off`. |
 | `entities` | objeto | ver tabla inferior | Overrides de entidades. Cualquier clave omitida usa su valor por defecto. Las cuatro entidades del resumen son opcionales. |
 
 ### Entidades por defecto
@@ -203,8 +203,9 @@ En el editor visual, los valores que coinciden con los de por defecto se omiten 
 
 - **Cabecera**: `Bomba encendida/apagada · Modo(s) activo(s) · Quedan HH:MM:SS` (o `En pausa · HH:MM:SS`).
 - **Pestañas**: la seleccionada se muestra sólida; las que tienen su modo encendido pero no están seleccionadas se muestran resaltadas con un punto. Si hay varios modos activos, todos se resaltan.
-- **Resumen «En marcha»**:
-  - En `auto` aparece cuando algún modo está activo o `switch.bomba_piscina` está encendido; `always` lo muestra siempre y `off` lo oculta.
+- **Estado y resumen «En marcha»** (encima de las pestañas):
+  - En `auto`, el **Estado** está siempre visible (en una tarjeta compacta cuando la piscina no está en marcha) y los bloques **Ahora** y **Próxima acción** aparecen solo cuando algún modo está activo o `switch.bomba_piscina` está encendido. `always` muestra estado y detalles siempre; `off` oculta todo el bloque.
+  - Si `pool_state` no está disponible, el estado se deduce de la bomba (`Encendida`/`Apagada`).
   - Los tramos de un modo solo aparecen si ese modo está activo. Si un modo está activo pero no tiene tramos activos, se muestra como `Activado · Sin tramos activos`.
   - Cada tramo activo muestra su temporizador si está en marcha o en pausa; los de *Mejores horas* muestran además la próxima hora y los ciclos.
   - El temporizador total (`total_timer`) solo aparece si está activo o en pausa.

@@ -124,12 +124,12 @@ class PoolScheduleCardEditor extends HTMLElement {
     ).join("");
     const summary = `
       <section>
-        <h3 class="section-title">Resumen en marcha</h3>
-        <div class="section-desc">Mientras la piscina está en marcha, la tarjeta muestra un bloque informativo con el estado, los tramos activos y la próxima acción. No permite apagar nada desde ahí.</div>
+        <h3 class="section-title">Estado y resumen</h3>
+        <div class="section-desc">La tarjeta muestra siempre el estado de la piscina en verde o rojo y, mientras está en marcha, un bloque informativo con los tramos activos y la próxima acción. No permite apagar nada desde ahí.</div>
         <label class="field">
-          <span class="field-label">Mostrar resumen</span>
+          <span class="field-label">Mostrar estado y resumen</span>
           <select class="text-input" data-prop="summary">${summaryOptions}</select>
-          <span class="field-help">En automático solo aparece cuando hay algún modo activo o la bomba está encendida.</span>
+          <span class="field-help">En automático el estado está siempre visible; los detalles (Ahora y Próxima acción) solo aparecen con algún modo activo o la bomba encendida.</span>
         </label>
       </section>`;
 

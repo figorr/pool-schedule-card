@@ -210,6 +210,8 @@ function applyScenario(name) {
     setState("input_boolean.piscina_tiempo", "on");
   } else if (name === "manual") {
     setState("input_boolean.piscina_manual", "on");
+  } else if (name === "apagado") {
+    // Todos los modos apagados: solo debe verse el estado compacto.
   } else {
     // mixto: Manual seleccionado y Mejores horas activo en segundo plano
     setState("input_boolean.piscina_manual", "on");

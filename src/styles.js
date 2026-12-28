@@ -191,6 +191,7 @@ ha-card { overflow: hidden; }
   padding: 10px 12px; border-radius: 14px;
   background: rgba(127, 127, 127, 0.07);
 }
+.summary.compact { padding: 8px 12px; }
 .summary-section { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .summary-section + .summary-section {
   padding-top: 8px;

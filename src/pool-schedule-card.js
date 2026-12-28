@@ -78,7 +78,8 @@ class PoolScheduleCard extends HTMLElement {
     const mode = this._selectedMode && r.modes.includes(this._selectedMode) ? this._selectedMode : r.modes[0];
     const sizes = { manual: 5, horario: 15, mejores: 25, tiempo: 8 };
     const size = r.modes.length === 0 ? 4 : sizes[mode] || 5;
-    return this._hass && this._summaryVisible(r) ? size + 5 : size;
+    if (!this._hass || r.summary === "off") return size;
+    return size + (this._summaryPoolStatus(r) ? 2 : 0) + (this._summaryVisible(r) ? 5 : 0);
   }
 
   /* ----------------------------- Render ----------------------------- */
@@ -179,7 +180,7 @@ class PoolScheduleCard extends HTMLElement {
       const selected = this._selectedMode || r.modes[0];
       const meta = MODE_META[selected];
       const tabs = r.modes.length > 1 ? this._renderTabs(r, selected) : "";
-      body = `${tabs}${summary}<div class="panel" role="tabpanel" aria-label="${escapeHtml(meta.label)}">${this._renderMode(r, selected)}</div>`;
+      body = `${summary}${tabs}<div class="panel" role="tabpanel" aria-label="${escapeHtml(meta.label)}">${this._renderMode(r, selected)}</div>`;
     }
     return `<ha-card><div class="card-content">${this._renderHeader(r)}${body}</div></ha-card>`;
   }
@@ -394,11 +395,14 @@ class PoolScheduleCard extends HTMLElement {
   }
 
   _renderSummary(r) {
-    if (!this._summaryVisible(r)) return "";
+    if (r.summary === "off") return "";
+    const showDetails = this._summaryVisible(r);
+    const status = this._summaryPoolStatus(r);
+    if (!status && !showDetails) return "";
 
     const sections = [];
-    const status = this._summaryPoolStatus(r);
     if (status) {
+      // El estado de la piscina está siempre visible, esté o no en marcha.
       sections.push(`
         <div class="summary-section">
           <div class="summary-title">Estado</div>
@@ -410,36 +414,39 @@ class PoolScheduleCard extends HTMLElement {
         </div>`);
     }
 
-    const nowItems = this._summaryNowItems(r);
-    const nowHtml = nowItems.length
-      ? nowItems.map((item) => this._renderSummaryItem(item)).join("")
-      : `<div class="summary-empty">Sin modos activos</div>`;
-    sections.push(`
-      <div class="summary-section">
-        <div class="summary-title">Ahora</div>
-        ${nowHtml}
-      </div>`);
-
-    const actions = this._summaryActions(r);
-    if (actions.length) {
-      const rowsHtml = actions
-        .map(
-          (row) => `
-            <div class="summary-row">
-              <span class="summary-row-icon"><ha-icon icon="${escapeHtml(row.icon)}"></ha-icon></span>
-              <span class="summary-row-label">${escapeHtml(row.label)}</span>
-              <span class="summary-row-value">${escapeHtml(row.value)}</span>
-            </div>`
-        )
-        .join("");
+    if (showDetails) {
+      const nowItems = this._summaryNowItems(r);
+      const nowHtml = nowItems.length
+        ? nowItems.map((item) => this._renderSummaryItem(item)).join("")
+        : `<div class="summary-empty">Sin modos activos</div>`;
       sections.push(`
         <div class="summary-section">
-          <div class="summary-title">Próxima acción</div>
-          ${rowsHtml}
+          <div class="summary-title">Ahora</div>
+          ${nowHtml}
         </div>`);
+
+      const actions = this._summaryActions(r);
+      if (actions.length) {
+        const rowsHtml = actions
+          .map(
+            (row) => `
+              <div class="summary-row">
+                <span class="summary-row-icon"><ha-icon icon="${escapeHtml(row.icon)}"></ha-icon></span>
+                <span class="summary-row-label">${escapeHtml(row.label)}</span>
+                <span class="summary-row-value">${escapeHtml(row.value)}</span>
+              </div>`
+          )
+          .join("");
+        sections.push(`
+          <div class="summary-section">
+            <div class="summary-title">Próxima acción</div>
+            ${rowsHtml}
+          </div>`);
+      }
     }
 
-    return `<div class="summary" data-summary role="region" aria-label="Resumen en marcha">${sections.join("")}</div>`;
+    const cls = showDetails ? "summary" : "summary compact";
+    return `<div class="${cls}" data-summary role="region" aria-label="Resumen en marcha">${sections.join("")}</div>`;
   }
 
   _renderSummaryItem(item) {
