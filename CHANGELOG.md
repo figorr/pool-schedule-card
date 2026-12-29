@@ -1,3 +1,10 @@
+## [1.5.2](https://github.com/figorr/pool-schedule-card/compare/v1.5.1...v1.5.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* only highlight selected mode tab when its panel is open ([cfd2965](https://github.com/figorr/pool-schedule-card/commit/cfd296530cabd6909d77dc2309e9ded5da89863d))
+
 ## [1.5.1](https://github.com/figorr/pool-schedule-card/compare/v1.5.0...v1.5.1) (2026-12-28)
 
 

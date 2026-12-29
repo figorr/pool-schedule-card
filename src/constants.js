@@ -11,7 +11,7 @@
  * Licencia: MIT
  */
 
-export const CARD_VERSION = "1.5.1";
+export const CARD_VERSION = "1.5.2";
 export const CARD_TAG = "pool-schedule-card";
 export const EDITOR_TAG = "pool-schedule-card-editor";
 
