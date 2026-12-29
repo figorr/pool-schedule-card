@@ -250,15 +250,15 @@ class PoolScheduleCard extends HTMLElement {
       .map((mode) => {
         const meta = MODE_META[mode];
         const isSelected = mode === selected;
+        const isExpanded = isSelected && this._panelOpen;
         const isActive = this._isModeActive(r, mode);
         const classes = ["tab"];
-        if (isSelected) classes.push("selected");
+        if (isExpanded) classes.push("selected");
         if (isActive) classes.push("active");
         const label = isActive ? `${meta.label} (activo)` : meta.label;
-        const expanded = isSelected && this._panelOpen;
         return `
           <button type="button" class="${classes.join(" ")}" role="tab"
-            aria-selected="${isSelected}" aria-expanded="${expanded}"
+            aria-selected="${isExpanded}" aria-expanded="${isExpanded}"
             aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"
             data-action="select-mode" data-mode="${mode}">
             <ha-icon icon="${meta.icon}"></ha-icon>
