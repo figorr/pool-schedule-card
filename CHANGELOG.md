@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/figorr/pool-schedule-card/compare/v1.5.2...v1.6.0) (2026-12-29)
+
+
+### Features
+
+* align header icon with pool suite branding ([78b6424](https://github.com/figorr/pool-schedule-card/commit/78b6424e7b538f76a6ba5bf749c449a7dc13fd8f))
+
 ## [1.5.2](https://github.com/figorr/pool-schedule-card/compare/v1.5.1...v1.5.2) (2026-12-29)
 
 
