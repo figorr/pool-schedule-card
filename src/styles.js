@@ -15,14 +15,25 @@ ha-card { overflow: hidden; }
 /* Cabecera */
 .header { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .header-icon {
-  width: 44px; height: 44px; border-radius: 50%; flex: none;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(127, 127, 127, 0.14);
-  color: var(--secondary-text-color, #727272);
+  position: relative;
+  width: 42px; height: 42px; border-radius: 14px; flex: none;
+  display: grid; place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, #06b6d4, #0ea5e9 55%, #4f46e5);
+  box-shadow: 0 6px 16px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 6px 16px color-mix(in srgb, #06b6d4 35%, transparent);
   --mdc-icon-size: 24px;
-  transition: background 0.2s ease, color 0.2s ease;
 }
-.header-icon.on { background: var(--primary-color, #03a9f4); color: var(--text-primary-color, #fff); }
+.header-icon.on::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 18px;
+  border: 2px solid rgba(6, 182, 212, 0.55);
+  border-color: color-mix(in srgb, #06b6d4 55%, transparent);
+  animation: pool-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
 .header-text { flex: 1; min-width: 0; }
 .title {
   font-size: 18px; font-weight: 600; line-height: 1.25;
@@ -268,6 +279,14 @@ ha-card { overflow: hidden; }
 }
 .empty ha-icon { --mdc-icon-size: 32px; opacity: 0.7; }
 .empty strong { color: var(--primary-text-color, #212121); font-size: 14px; }
+
+@keyframes pool-pulse {
+  0% { transform: scale(.96); opacity: .8; }
+  70%, 100% { transform: scale(1.18); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 `;
 
 export const EDITOR_CSS = `
