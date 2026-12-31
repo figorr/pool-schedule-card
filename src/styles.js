@@ -256,6 +256,7 @@ ha-card { overflow: hidden; }
 }
 .pump-main:hover { background: rgba(127, 127, 127, 0.1); }
 .pump-main:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 0; }
+.pump-main .summary-row-label { color: var(--primary-text-color, #212121); font-weight: 500; }
 .pump-power {
   display: grid; place-items: center; flex: none;
   width: 36px; height: 36px; padding: 0;

@@ -448,7 +448,6 @@ class PoolScheduleCard extends HTMLElement {
               data-action="more-info" data-entity="${escapeHtml(pump.entity)}">
               <span class="summary-row-icon ${status.tone}"><ha-icon icon="mdi:pool"></ha-icon></span>
               <span class="summary-row-label">Piscina</span>
-              <span class="summary-row-value ${status.tone}">${escapeHtml(status.text)}</span>
             </button>
             <button type="button" class="pump-power ${pump.on ? "active" : ""}"
               role="switch" aria-checked="${pump.on}" aria-label="${pumpLabel}" title="${pumpLabel}"
