@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/figorr/pool-schedule-card/compare/v1.7.0...v1.8.0) (2026-12-31)
+
+
+### Features
+
+* split pump status into entity link and power button ([800e70e](https://github.com/figorr/pool-schedule-card/commit/800e70e0aef92c31a6a48275ec10af21aa5e0e8e))
+
 # [1.7.0](https://github.com/figorr/pool-schedule-card/compare/v1.6.0...v1.7.0) (2026-12-31)
 
 
