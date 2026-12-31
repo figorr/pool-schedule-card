@@ -125,7 +125,7 @@ class PoolScheduleCardEditor extends HTMLElement {
     const summary = `
       <section>
         <h3 class="section-title">Estado y resumen</h3>
-        <div class="section-desc">La tarjeta muestra siempre el estado de la piscina en verde o rojo y, mientras está en marcha, un bloque con los tramos activos y la próxima acción. Al pulsar sobre el Estado se abre la entidad de la bomba para encenderla o apagarla; los modos y tramos se siguen controlando desde sus pestañas.</div>
+        <div class="section-desc">La tarjeta muestra siempre el estado de la piscina en verde o rojo y, mientras está en marcha, un bloque con los tramos activos y la próxima acción. La fila de Estado tiene dos zonas: una abre la entidad de la bomba y el botón de power la enciende o apaga; los modos y tramos se siguen controlando desde sus pestañas.</div>
         <label class="field">
           <span class="field-label">Mostrar estado y resumen</span>
           <select class="text-input" data-prop="summary">${summaryOptions}</select>

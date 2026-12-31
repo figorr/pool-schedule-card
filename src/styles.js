@@ -244,18 +244,43 @@ ha-card { overflow: hidden; }
 }
 .summary-row, .summary-item { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px; }
 .summary-item { min-height: 34px; }
-.summary-row-button {
-  box-sizing: border-box; margin: -2px; padding: 4px;
-  border: none; border-radius: 10px; background: transparent;
+.pump-control {
+  display: flex; align-items: center; gap: 4px; min-width: 0;
+  margin: -3px 0;
+}
+.pump-main {
+  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+  padding: 4px 2px; border: 0; border-radius: 10px; background: transparent;
   color: inherit; font: inherit; text-align: left; cursor: pointer;
   transition: background 0.2s ease;
 }
-.summary-row-button:hover { background: rgba(127, 127, 127, 0.1); }
-.summary-row-button:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 0; }
-.summary-row-chevron {
-  flex: none; color: var(--secondary-text-color, #727272); opacity: 0.55;
-  --mdc-icon-size: 18px;
+.pump-main:hover { background: rgba(127, 127, 127, 0.1); }
+.pump-main:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 0; }
+.pump-power {
+  display: grid; place-items: center; flex: none;
+  width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 11px;
+  background: rgba(127, 127, 127, 0.14);
+  background: color-mix(in srgb, var(--primary-text-color, #212121) 8%, transparent);
+  color: var(--secondary-text-color, #727272);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, transform 0.08s ease;
+  --mdc-icon-size: 20px;
 }
+.pump-power:hover:not(.active) {
+  background: rgba(127, 127, 127, 0.22);
+  background: color-mix(in srgb, var(--primary-text-color, #212121) 14%, transparent);
+  color: var(--primary-text-color, #212121);
+}
+.pump-power:active { transform: scale(0.94); }
+.pump-power:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
+.pump-power.active {
+  color: #fff;
+  background: linear-gradient(135deg, #06b6d4, #0ea5e9 55%, #3b82f6);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.38);
+  box-shadow: 0 4px 12px color-mix(in srgb, #3b82f6 38%, transparent);
+}
+.pump-power.active:hover { filter: brightness(1.06); color: #fff; }
 .summary-row-icon, .summary-item-icon {
   display: flex; align-items: center; justify-content: center; flex: none; width: 22px;
   color: var(--secondary-text-color, #727272); --mdc-icon-size: 18px;
