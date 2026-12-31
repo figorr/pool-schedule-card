@@ -1,3 +1,10 @@
+## [1.8.1](https://github.com/figorr/pool-schedule-card/compare/v1.8.0...v1.8.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* remove duplicated pump state text from status row ([4e9a9ee](https://github.com/figorr/pool-schedule-card/commit/4e9a9ee24c3421a2aa20c79110a7c8efbf7fa774))
+
 # [1.8.0](https://github.com/figorr/pool-schedule-card/compare/v1.7.0...v1.8.0) (2026-12-31)
 
 

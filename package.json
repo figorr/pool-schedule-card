@@ -1,6 +1,6 @@
 {
   "name": "pool-schedule-card",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "type": "module",
   "description": "Modern Home Assistant card to control pool pump schedules (Manual, Schedule, Best hours and Timer) from a single card",
   "main": "dist/pool-schedule-card.js",
