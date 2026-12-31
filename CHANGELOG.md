@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/figorr/pool-schedule-card/compare/v1.6.0...v1.7.0) (2026-12-31)
+
+
+### Features
+
+* add pump status pill to card header ([14d08bd](https://github.com/figorr/pool-schedule-card/commit/14d08bdbfe73512df4189745dcfa3023ef83c7b1))
+
 # [1.6.0](https://github.com/figorr/pool-schedule-card/compare/v1.5.2...v1.6.0) (2026-12-29)
 
 
