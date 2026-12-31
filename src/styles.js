@@ -1,7 +1,13 @@
 /** Hojas de estilo de la tarjeta y del editor. */
 
 export const CARD_CSS = `
-:host { display: block; }
+:host {
+  --psc-green: #10b981;
+  --psc-amber: #f59e0b;
+  --psc-red: #ef4444;
+  --psc-grey: #94a3b8;
+  display: block;
+}
 ha-card { overflow: hidden; }
 .card-content {
   padding: 16px;
@@ -13,7 +19,7 @@ ha-card { overflow: hidden; }
 }
 
 /* Cabecera */
-.header { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.header { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .header-icon {
   position: relative;
   width: 42px; height: 42px; border-radius: 14px; flex: none;
@@ -45,6 +51,25 @@ ha-card { overflow: hidden; }
   color: var(--secondary-text-color, #727272);
   overflow-wrap: anywhere;
 }
+.status {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 6px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1;
+  white-space: nowrap;
+  --tone: var(--psc-grey);
+  color: var(--primary-text-color, #212121);
+  color: color-mix(in oklab, var(--tone) 74%, var(--primary-text-color, #212121));
+  background: rgba(127, 127, 127, 0.12);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  border: 1px solid rgba(127, 127, 127, 0.22);
+  border-color: color-mix(in srgb, var(--tone) 22%, transparent);
+}
+.status.tone-green { --tone: var(--psc-green); }
+.status.tone-amber { --tone: var(--psc-amber); }
+.status.tone-red { --tone: var(--psc-red); }
+.status.tone-grey { --tone: var(--psc-grey); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); flex: none; }
+.status.on .status-dot { animation: pool-blink 1.6s ease-in-out infinite; }
 
 /* Pestañas */
 .tabs {
@@ -283,6 +308,9 @@ ha-card { overflow: hidden; }
 @keyframes pool-pulse {
   0% { transform: scale(.96); opacity: .8; }
   70%, 100% { transform: scale(1.18); opacity: 0; }
+}
+@keyframes pool-blink {
+  50% { opacity: .35; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

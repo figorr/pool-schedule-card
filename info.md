@@ -10,7 +10,7 @@ Tarjeta personalizada de Home Assistant para controlar todos los modos de encend
 - **Pestaña del modo activo resaltada**: si otro modo está encendido mientras ves una pestaña distinta, su pestaña se muestra tintada con un punto indicador.
 - **Paneles de modo plegables**: por defecto los paneles empiezan ocultos y ninguna pestaña se muestra en azul sólido; pulsar una pestaña despliega su panel y lo resalta en sólido, y volver a pulsarla lo oculta. Al cambiar de vista en Lovelace vuelven a quedar ocultos. Con un solo modo visible, el panel se muestra siempre.
 - **Horario secuencial**: P2 solo se habilita con P1 activo y P3 con P2 activo; los tramos bloqueados aparecen atenuados con un candado y no se pueden configurar.
-- **Cabecera con estado real** de la bomba, modos activos y cuenta atrás del temporizador.
+- **Cabecera con estado real**: píldora informativa con el estado de la bomba (`Encendida`/`Apagada`/`No disponible`), modos activos y cuenta atrás del temporizador.
 - **Estado y bloque «En marcha»**, encima de las pestañas de modos: el estado de la piscina (verde/rojo) está siempre visible y, al pulsarlo, se abre la entidad de la bomba para encenderla o apagarla sin tocar los modos ni los tramos. Cuando hay un modo activo o la bomba encendida, se añaden los modos y tramos activos (temporizadores, ciclos y próxima hora) y la próxima acción (encendido/apagado). Configurable en `auto`, `always` u `off`.
 - **Controles modernos**: tiles para interruptores, horas que abren el diálogo nativo de HA, botones `−`/`+` para horas y minutos, y sensores de siguiente hora y ciclos.
 - **Editor visual** para título, icono, modos visibles, visibilidad del estado/resumen y todas las entidades (con autocompletado, estado actual y valores por defecto).

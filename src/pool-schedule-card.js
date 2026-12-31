@@ -211,24 +211,23 @@ class PoolScheduleCard extends HTMLElement {
     const pumpEntity = r.entities.pump;
     const pumpState = pumpEntity ? this._hass.states[pumpEntity] : null;
     let pumpOn = false;
-    let pumpText = "";
+    let pumpPill = "";
 
     if (pumpEntity) {
       if (!pumpState || UNAVAILABLE_STATES.has(pumpState.state)) {
-        pumpText = "Bomba no disponible";
+        pumpPill = `<span class="status tone-red" title="Bomba no disponible" aria-label="Bomba: no disponible"><span class="status-dot"></span>No disponible</span>`;
       } else {
         pumpOn = pumpState.state === "on";
-        pumpText = pumpOn ? "Bomba encendida" : "Bomba apagada";
+        pumpPill = pumpOn
+          ? `<span class="status tone-green on" title="Bomba encendida" aria-label="Bomba: encendida"><span class="status-dot"></span>Encendida</span>`
+          : `<span class="status tone-grey" title="Bomba apagada" aria-label="Bomba: apagada"><span class="status-dot"></span>Apagada</span>`;
       }
     }
 
     const activeModes = MODES.filter((mode) => this._isModeActive(r, mode)).map((mode) => MODE_META[mode].label);
-    const parts = [];
-    if (pumpText) parts.push(pumpText);
-    parts.push(activeModes.length ? activeModes.join(" + ") : "Sin modo activo");
+    const staticText = activeModes.length ? activeModes.join(" + ") : "Sin modo activo";
 
     const timer = this._getHeaderTimer(r);
-    const staticText = parts.join(" · ");
     const timerHtml = timer
       ? `<span class="subtitle-sep"> · </span><span data-header-timer>${escapeHtml(this._headerTimerText(timer))}</span>`
       : "";
@@ -242,6 +241,7 @@ class PoolScheduleCard extends HTMLElement {
           <div class="title">${escapeHtml(r.title)}</div>
           <div class="subtitle">${escapeHtml(staticText)}${timerHtml}</div>
         </div>
+        ${pumpPill}
       </div>`;
   }
 

@@ -11,7 +11,7 @@ export const EDITOR_GROUPS = [
         label: "Estado de la bomba (opcional)",
         domain: "switch",
         optional: true,
-        help: "Se usa en la cabecera para mostrar si la bomba está encendida. Déjalo vacío para no mostrar el estado de la bomba.",
+        help: "Se usa en la cabecera (píldora de estado e icono) para mostrar si la bomba está encendida. Déjalo vacío para ocultar el estado de la bomba.",
       },
     ],
   },
